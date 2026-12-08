@@ -1,0 +1,3472 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Story Studio Pro — Script & Visual Production Studio</title>
+
+  <!-- Tailwind CSS & Google Fonts -->
+  <script>
+    // Safely apply Tailwind configuration once the CDN script is available
+    function applyTailwindConfig() {
+      if (typeof window.tailwind !== 'undefined') {
+        window.tailwind.config = {
+          darkMode: 'class',
+          theme: {
+            extend: {
+              fontFamily: {
+                sans: ['Inter', 'sans-serif'],
+                mono: ['JetBrains Mono', 'monospace']
+              },
+              colors: {
+                studio: {
+                  bg: '#060911',
+                  surface: '#0C111E',
+                  card: '#11182A',
+                  input: '#080C16',
+                  border: '#1E2942'
+                }
+              }
+            }
+          }
+        };
+      }
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com" onload="applyTailwindConfig()"></script>
+  <script>
+    applyTailwindConfig();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Icons & ZIP Utility -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <style>
+    body {
+      background-color: #060911;
+      color: #F1F5F9;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Fallback Studio Theme Utilities */
+    .bg-studio-bg { background-color: #060911; }
+    .bg-studio-surface { background-color: #0C111E; }
+    .bg-studio-card { background-color: #11182A; }
+    .bg-studio-input { background-color: #080C16; }
+    .border-studio-border { border-color: #1E2942; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0C111E;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #253250;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3B4F7D;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      background: #1E2942;
+      height: 0.375rem;
+      border-radius: 9999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #6366F1;
+      border: 2px solid #FFFFFF;
+      height: 1rem;
+      width: 1rem;
+      border-radius: 9999px;
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.75);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Studio Glass Panel */
+    .studio-panel {
+      background: linear-gradient(180deg, rgba(17, 24, 42, 0.75) 0%, rgba(12, 17, 30, 0.95) 100%);
+      border: 1px solid rgba(51, 65, 95, 0.45);
+    }
+
+    /* Image Motion & Ken Burns Animations */
+    @keyframes studioZoomIn {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.22); }
+    }
+    @keyframes studioZoomOut {
+      0% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    @keyframes studioPanRight {
+      0% { transform: scale(1.2) translateX(-6%); }
+      100% { transform: scale(1.2) translateX(6%); }
+    }
+    @keyframes studioPanLeft {
+      0% { transform: scale(1.2) translateX(6%); }
+      100% { transform: scale(1.2) translateX(-6%); }
+    }
+    @keyframes studioPanUp {
+      0% { transform: scale(1.2) translateY(6%); }
+      100% { transform: scale(1.2) translateY(-6%); }
+    }
+    @keyframes studioPanDown {
+      0% { transform: scale(1.2) translateY(-6%); }
+      100% { transform: scale(1.2) translateY(6%); }
+    }
+    @keyframes studioKenBurnsDiagonal {
+      0% { transform: scale(1.05) translate(-3%, -2%); }
+      100% { transform: scale(1.25) translate(4%, 3%); }
+    }
+    @keyframes studioHandheldFloat {
+      0% { transform: scale(1.12) translate(0%, 0%) rotate(0deg); }
+      25% { transform: scale(1.15) translate(-2%, -1.5%) rotate(-0.6deg); }
+      50% { transform: scale(1.13) translate(2%, 1%) rotate(0.5deg); }
+      75% { transform: scale(1.16) translate(-1%, 2%) rotate(-0.4deg); }
+      100% { transform: scale(1.12) translate(0%, 0%) rotate(0deg); }
+    }
+    @keyframes studioDramaticPulse {
+      0% { transform: scale(1); }
+      18% { transform: scale(1.18); }
+      100% { transform: scale(1.25); }
+    }
+
+    .anim-zoom-in { animation: studioZoomIn 4.5s ease-in-out infinite alternate; }
+    .anim-zoom-out { animation: studioZoomOut 4.5s ease-in-out infinite alternate; }
+    .anim-pan-right { animation: studioPanRight 4.5s ease-in-out infinite alternate; }
+    .anim-pan-left { animation: studioPanLeft 4.5s ease-in-out infinite alternate; }
+    .anim-pan-up { animation: studioPanUp 4.5s ease-in-out infinite alternate; }
+    .anim-pan-down { animation: studioPanDown 4.5s ease-in-out infinite alternate; }
+    .anim-ken-burns-diagonal { animation: studioKenBurnsDiagonal 5s ease-in-out infinite alternate; }
+    .anim-handheld-float { animation: studioHandheldFloat 5.5s ease-in-out infinite; }
+    .anim-dramatic-pulse { animation: studioDramaticPulse 4s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate; }
+
+    /* Mobile Touch & Scroll Enhancements */
+    @media (max-width: 1023px) {
+      button, select, input, textarea {
+        touch-action: manipulation;
+      }
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col justify-between pb-16 lg:pb-0 selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER                                          -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 max-w-sm sm:w-full pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP STUDIO NAVIGATION BAR                                             -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 shrink-0 bg-[#060911]/95 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-indigo-600/30 shrink-0">
+          <i data-lucide="clapperboard" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">AI Story Studio</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/30 text-purple-300 text-[10px] sm:text-[11px] font-extrabold tracking-wide shrink-0">PRO</span>
+          </div>
+          <p class="hidden sm:block text-[10px] font-semibold tracking-widest uppercase text-slate-400">
+            Script, Storyboard & Voice Production Engine
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Studio Status & Quick Project Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Project Save / Open Buttons -->
+        <div class="inline-flex items-center rounded-xl bg-studio-surface border border-slate-800 p-1 gap-1">
+          <button
+            type="button"
+            onclick="StorageManager.saveCurrentProject()"
+            class="inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg hover:bg-slate-800 active:bg-slate-700 text-slate-200 text-xs font-medium transition"
+            title="Simpan Proyek ke Browser"
+          >
+            <i data-lucide="save" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-indigo-400"></i>
+            <span class="hidden sm:inline">Simpan</span>
+          </button>
+          <button
+            type="button"
+            onclick="UI.openProjectsModal()"
+            class="inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg hover:bg-slate-800 active:bg-slate-700 text-amber-300 text-xs font-medium transition"
+            title="Buka Proyek Tersimpan"
+          >
+            <i data-lucide="folder-open" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400"></i>
+            <span><span class="hidden sm:inline">Proyek </span>(<span id="saved-count-badge">0</span>)</span>
+          </button>
+        </div>
+
+        <!-- Session Counter Pill -->
+        <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-950/30 border border-amber-500/25 text-amber-300 text-xs font-semibold">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="usage-counter-text">Sesi: 0 Generate</span>
+        </div>
+
+        <!-- Custom API Key Button -->
+        <button
+          type="button"
+          onclick="UI.openApiModal()"
+          id="api-key-btn"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-rose-950/35 hover:bg-rose-900/45 border border-rose-500/30 text-rose-300 text-xs font-semibold transition"
+          title="Konfigurasi Custom Gemini API Key"
+        >
+          <i data-lucide="lock" id="api-lock-icon" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-rose-400"></i>
+          <span id="api-key-status-label" class="hidden xs:inline sm:inline">API</span>
+        </button>
+
+        <!-- Engine Status Badge -->
+        <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/35 border border-emerald-500/25 text-emerald-300 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Gemini AI Ready</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN STUDIO SPLIT-PANE WORKSPACE                                      -->
+  <!-- ===================================================================== -->
+  <main class="w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 flex-1 min-h-0 flex flex-col">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start lg:items-stretch flex-1 min-h-0">
+
+      <!-- =================================================================== -->
+      <!-- LEFT PANE (4 COLS): PRODUCTION BRIEF & CONFIGURATION                -->
+      <!-- =================================================================== -->
+      <aside id="pane-brief" class="lg:col-span-4 lg:h-full lg:overflow-y-auto lg:pr-2 studio-panel rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
+        <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-800/80">
+          <div>
+            <h1 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="wand-2" class="w-4 h-4 text-indigo-400"></i>
+              <span>Brief & Racik Naskah</span>
+            </h1>
+            <p id="brief-subtitle" class="text-xs text-slate-400 mt-1 leading-relaxed">
+              Pilih buat naskah otomatis dari ide atau masukkan naskah sendiri untuk dibagi per scene.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="UI.fillSampleIdea()"
+            id="btn-sample-fill"
+            class="shrink-0 px-3 py-2 sm:px-2.5 sm:py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 active:bg-indigo-500/35 border border-indigo-500/30 text-indigo-300 text-xs sm:text-[11px] font-semibold transition"
+            title="Isi contoh otomatis sesuai mode aktif"
+          >
+            Ide Contoh
+          </button>
+        </div>
+
+        <!-- Input Mode Switcher: AI From Idea vs Manual Script -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-studio-input border border-slate-800/90">
+          <button
+            type="button"
+            id="tab-mode-idea"
+            onclick="UI.setInputMode('idea')"
+            class="py-2.5 sm:py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition bg-indigo-600 text-white shadow-sm"
+          >
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Dari Ide (AI)</span>
+          </button>
+          <button
+            type="button"
+            id="tab-mode-manual"
+            onclick="UI.setInputMode('manual')"
+            class="py-2.5 sm:py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-400 hover:text-slate-200"
+          >
+            <i data-lucide="file-pen-line" class="w-3.5 h-3.5"></i>
+            <span>Naskah Sendiri</span>
+          </button>
+        </div>
+
+        <form id="generator-form" onsubmit="ScriptEngine.handleGenerate(event)" class="space-y-4">
+          <!-- MODE A: FROM IDEA (AI WRITES SCRIPT) -->
+          <div id="idea-mode-fields" class="space-y-4">
+            <!-- 1. IDE / TOPIK UTAMA -->
+            <div>
+              <label for="topic-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                1. Ide / Topik Utama <span class="text-rose-400">*</span>
+              </label>
+              <textarea
+                id="topic-input"
+                rows="3"
+                placeholder="Contoh: Misteri hilangnya peradaban kuno atau strategi mengelola gaji 3 juta agar cepat punya tabungan..."
+                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition"
+              ></textarea>
+            </div>
+
+            <!-- 2. TARGET DURASI NASKAH -->
+            <div class="p-3.5 rounded-xl bg-studio-input/80 border border-slate-800/90 space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                  2. Target Durasi
+                </label>
+                <span id="duration-badge" class="px-2 py-0.5 rounded-md bg-indigo-950 border border-indigo-500/30 text-indigo-300 text-[11px] font-semibold">
+                  1 Menit (~150 Kata)
+                </span>
+              </div>
+
+              <!-- Preset Buttons (Touch Friendly on Mobile) -->
+              <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5" id="duration-presets">
+                <button type="button" data-min="1" onclick="UI.setDuration(1)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-indigo-600/25 border-indigo-500 text-indigo-200">1m</button>
+                <button type="button" data-min="3" onclick="UI.setDuration(3)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">3m</button>
+                <button type="button" data-min="5" onclick="UI.setDuration(5)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">5m</button>
+                <button type="button" data-min="8" onclick="UI.setDuration(8)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">8m</button>
+                <button type="button" data-min="10" onclick="UI.setDuration(10)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">10m</button>
+                <button type="button" data-min="12" onclick="UI.setDuration(12)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">12m</button>
+                <button type="button" data-min="15" onclick="UI.setDuration(15)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">15m</button>
+              </div>
+
+              <input
+                type="range"
+                id="duration-slider"
+                min="1"
+                max="15"
+                value="1"
+                oninput="UI.setDuration(Number(this.value))"
+                class="w-full"
+              />
+            </div>
+          </div>
+
+          <!-- MODE B: MANUAL SCRIPT INPUT (AI SPLITS INTO SCENES) -->
+          <div id="manual-mode-fields" class="hidden space-y-3.5">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="manual-script-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                  1. Naskah Lengkap Anda <span class="text-rose-400">*</span>
+                </label>
+                <button
+                  type="button"
+                  onclick="document.getElementById('manual-script-input').value=''; UI.updateManualScriptStats();"
+                  class="text-xs sm:text-[10px] py-1 px-2 rounded bg-slate-800/60 text-slate-300 hover:text-rose-300 transition"
+                >
+                  Bersihkan
+                </button>
+              </div>
+              <textarea
+                id="manual-script-input"
+                rows="6"
+                oninput="UI.updateManualScriptStats()"
+                placeholder="Tempel (paste) atau tulis naskah narasi/voice-over lengkap Anda di sini. AI akan membaginya secara otomatis menjadi beberapa scene berurutan lengkap dengan 3 visual per scene..."
+                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 leading-relaxed outline-none transition"
+              ></textarea>
+              <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-400 px-0.5">
+                <span id="manual-word-count" class="font-medium text-indigo-300">0 Kata</span>
+                <span id="manual-est-duration">Estimasi Durasi: ~0m 0s</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="manual-title-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                2. Judul Proyek (Opsional)
+              </label>
+              <input
+                type="text"
+                id="manual-title-input"
+                placeholder="Kosongkan agar AI membuatkan judul otomatis..."
+                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3.5 py-2.5 text-sm sm:text-xs text-slate-100 placeholder-slate-500 outline-none"
+              />
+            </div>
+
+            <div class="p-3 rounded-xl bg-studio-input/80 border border-slate-800/90 space-y-2.5">
+              <div>
+                <label for="manual-scene-target" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  3. Target Pembagian Scene
+                </label>
+                <select
+                  id="manual-scene-target"
+                  class="w-full rounded-lg bg-studio-surface border border-slate-700/80 focus:border-indigo-500 px-3 py-2.5 sm:py-1.5 text-sm sm:text-xs text-slate-100 outline-none"
+                >
+                  <option value="auto" selected>Otomatis (Sesuai alur paragraf & jeda cerita)</option>
+                  <option value="4">Ringkas (~4 - 5 Scene)</option>
+                  <option value="7">Standar (~6 - 8 Scene)</option>
+                  <option value="10">Detail (~9 - 12 Scene)</option>
+                  <option value="15">Sangat Detail (~14 - 16 Scene)</option>
+                </select>
+              </div>
+
+              <label class="flex items-start gap-2.5 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  id="manual-keep-exact"
+                  checked
+                  class="mt-0.5 w-4 h-4 rounded border-slate-700 bg-studio-surface text-indigo-500 focus:ring-indigo-500"
+                />
+                <span class="text-xs sm:text-[11px] text-slate-300 leading-snug">
+                  Pertahankan teks naskah <strong>100% persis</strong> (AI hanya membagi per scene tanpa mengubah kata-kata saya)
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- COMMON VISUAL FIELDS: PLATFORM, RASIO & STYLE -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
+            <div>
+              <label for="platform-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                Platform
+              </label>
+              <select
+                id="platform-select"
+                onchange="UI.syncPlatformRatio(this.value)"
+                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3 py-2.5 sm:py-2 text-sm sm:text-xs text-slate-100 outline-none"
+              >
+                <option value="YouTube Long Video (Video Panjang)">YouTube Long Video</option>
+                <option value="YouTube Shorts">YouTube Shorts</option>
+                <option value="TikTok">TikTok</option>
+                <option value="Instagram Reels">Instagram Reels</option>
+                <option value="Podcast / Video Essay">Podcast / Video Essay</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="aspect-ratio" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                Rasio Visual
+              </label>
+              <select
+                id="aspect-ratio"
+                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3 py-2.5 sm:py-2 text-sm sm:text-xs text-slate-100 outline-none"
+              >
+                <option value="16:9">16:9 (Horizontal)</option>
+                <option value="9:16">9:16 (Vertical)</option>
+                <option value="1:1">1:1 (Square)</option>
+                <option value="4:5">4:5 (Portrait)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- STYLE VISUAL -->
+          <div>
+            <label for="visual-style" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+              Style Visual & Ilustrasi
+            </label>
+            <select
+              id="visual-style"
+              class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3 py-2.5 sm:py-2 text-sm sm:text-xs text-slate-100 outline-none"
+            >
+              <option value="Realistic Photography (Foto Realistis & Sinematik 8K)">Realistic Photography (Foto Realistis 8K)</option>
+              <option value="Cinematic Realism (Film Still, Dramatic Lighting)">Cinematic Realism (Film Still & Dramatic)</option>
+              <option value="Stickman 2D (Ilustrasi Kartun Minimalis Putih-Hitam)">Stickman 2D (Kartun Minimalis Hitam-Putih)</option>
+              <option value="Funny Stickman (Kartun Komedi Ekspresif)">Funny Stickman (Kartun Komedi Ekspresif)</option>
+              <option value="Flat Vector Illustration (Modern YouTube Explainer)">Flat Vector Illustration (YouTube Explainer)</option>
+              <option value="Japanese Anime (Gaya Studio Ghibli / Makoto Shinkai)">Japanese Anime (Ghibli / Shinkai Style)</option>
+              <option value="3D Animation (Pixar / Disney Style Render)">3D Animation (Pixar / Disney Render)</option>
+              <option value="Digital Illustration (Semi-Realis Konseptual)">Digital Illustration (Semi-Realis)</option>
+              <option value="Retro Cartoon (Gaya Animasi Klasik 90an)">Retro Cartoon (Animasi Klasik 90an)</option>
+              <option value="Watercolor Art (Lukisan Cat Air Artistik)">Watercolor Art (Lukisan Cat Air)</option>
+            </select>
+          </div>
+
+          <!-- IDEA-ONLY TONE & KEYWORDS FIELDS -->
+          <div id="idea-tone-fields" class="space-y-4">
+            <!-- PERSONA & VIBE / TONE -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
+              <div>
+                <label for="persona-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Gaya Bahasa
+                </label>
+                <select
+                  id="persona-select"
+                  class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3 py-2.5 sm:py-2 text-sm sm:text-xs text-slate-100 outline-none"
+                >
+                  <option value="Santai & Gaul (Kata ganti: Lu / Gua)">Santai & Gaul (Lu / Gua)</option>
+                  <option value="Semi-Formal Friendly (Kata ganti: Kamu / Aku)">Semi-Formal (Kamu / Aku)</option>
+                  <option value="Formal Profesional (Kata ganti: Anda / Saya)">Formal (Anda / Saya)</option>
+                  <option value="Storyteller Sinematik & Puitis">Storyteller Sinematik</option>
+                  <option value="Komedi & Satir">Komedi & Satir</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="tone-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Vibe / Tone
+                </label>
+                <select
+                  id="tone-select"
+                  class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3 py-2.5 sm:py-2 text-sm sm:text-xs text-slate-100 outline-none"
+                >
+                  <option value="Edukatif & Informatif">Edukatif & Informatif</option>
+                  <option value="Misteri & Konspirasi">Misteri & Konspirasi</option>
+                  <option value="Dramatis & Emosional">Dramatis & Emosional</option>
+                  <option value="Inspiratif & Motivasi">Inspiratif & Motivasi</option>
+                  <option value="Serius & Investigatif (Dokumenter)">Serius & Investigatif</option>
+                  <option value="Hiburan & Santai">Hiburan & Santai</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- KATA KUNCI KHUSUS -->
+            <div>
+              <label for="keywords-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                Poin Penting / Kata Kunci (Opsional)
+              </label>
+              <input
+                type="text"
+                id="keywords-input"
+                placeholder="Contoh: studi kasus 2024, fakta sejarah..."
+                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3.5 py-2.5 sm:py-2 text-sm sm:text-xs text-slate-100 placeholder-slate-500 outline-none"
+              />
+            </div>
+          </div>
+
+          <!-- PRIMARY SUBMIT BUTTON -->
+          <button
+            type="submit"
+            id="btn-generate-main"
+            class="w-full py-3.5 sm:py-3 px-5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-600 to-fuchsia-600 hover:from-indigo-400 hover:via-purple-500 hover:to-fuchsia-500 text-white font-bold text-sm shadow-lg shadow-purple-700/30 flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span id="btn-generate-label">Bikin Naskah & Visual Segmen!</span>
+          </button>
+        </form>
+      </aside>
+
+      <!-- =================================================================== -->
+      <!-- RIGHT PANE (8 COLS): STORYBOARD, VOICE & PRODUCTION WORKSPACE       -->
+      <!-- =================================================================== -->
+      <section id="pane-studio" class="hidden lg:block lg:col-span-8 lg:h-full lg:overflow-y-auto lg:pr-2 studio-panel rounded-2xl p-4 sm:p-6 shadow-2xl space-y-5 min-h-[520px] lg:min-h-0">
+
+        <!-- Top Studio Toolbar -->
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 pb-4 border-b border-slate-800/80">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-pink-500/15 border border-pink-500/30 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="film" class="w-4 h-4 text-pink-400"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-white leading-tight">Studio Naskah & Storyboard</h2>
+              <p id="result-subtitle" class="text-xs text-slate-400 mt-0.5">Siap meracik produksi video...</p>
+            </div>
+          </div>
+
+          <!-- Batch & Export Toolbar (Mobile-friendly scrollable / wrapping actions) -->
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <!-- Auto-Batch Visual -->
+            <button
+              type="button"
+              onclick="MediaEngine.batchGenerateImages()"
+              id="btn-batch-images"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition"
+              title="Generate semua visual (3 visual per scene) secara otomatis"
+            >
+              <i data-lucide="image-plus" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Batch Visual</span>
+            </button>
+
+            <!-- Auto-Batch Voice -->
+            <button
+              type="button"
+              onclick="MediaEngine.batchGenerateVoices(false)"
+              id="btn-batch-voices"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 text-xs font-semibold transition"
+              title="Generate semua Voice-Over segmen secara otomatis"
+            >
+              <i data-lucide="mic" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Batch Voice</span>
+            </button>
+
+            <!-- Global Motion Preset Selector -->
+            <div class="col-span-2 sm:col-span-1 inline-flex items-center gap-1.5 px-3 py-2 sm:px-2.5 sm:py-1 rounded-xl sm:rounded-lg bg-purple-950/35 border border-purple-500/35">
+              <i data-lucide="move" class="w-3.5 h-3.5 text-purple-400 shrink-0"></i>
+              <select
+                id="global-motion-select"
+                onchange="if(this.value) { ProjectState.applyGlobalMotion(this.value); this.value=''; }"
+                class="w-full bg-transparent text-purple-200 text-xs font-semibold outline-none cursor-pointer"
+                title="Terapkan gaya animasi gambar ke semua scene sekaligus"
+              >
+                <option value="" class="bg-slate-900">Animasi Semua Scene...</option>
+                <option value="auto-variety" class="bg-slate-900">✨ Variasi Sinematik Otomatis</option>
+                <option value="zoom-in" class="bg-slate-900">🔍 Zoom In Halus</option>
+                <option value="zoom-out" class="bg-slate-900">🔭 Zoom Out Sinematik</option>
+                <option value="pan-right" class="bg-slate-900">➡️ Geser Kanan (Pan Right)</option>
+                <option value="pan-left" class="bg-slate-900">⬅️ Geser Kiri (Pan Left)</option>
+                <option value="pan-up" class="bg-slate-900">⬆️ Geser Atas (Tilt Up)</option>
+                <option value="pan-down" class="bg-slate-900">⬇️ Geser Bawah (Tilt Down)</option>
+                <option value="ken-burns-diagonal" class="bg-slate-900">↗️ Ken Burns Diagonal</option>
+                <option value="handheld-float" class="bg-slate-900">🎥 Handheld / Melayang</option>
+                <option value="dramatic-pulse" class="bg-slate-900">⚡ Dramatic Impact Zoom</option>
+                <option value="none" class="bg-slate-900">⏹️ Statis (Tanpa Animasi)</option>
+              </select>
+            </div>
+
+            <!-- Quick Copy Group -->
+            <div class="col-span-2 sm:col-span-1 grid grid-cols-3 sm:inline-flex rounded-xl sm:rounded-lg bg-studio-input border border-slate-800 p-1 sm:p-0.5 gap-1 sm:gap-0">
+              <button
+                type="button"
+                onclick="ExportEngine.copyAllScript()"
+                class="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1 rounded-lg sm:rounded-md hover:bg-slate-800 text-slate-300 text-xs font-medium transition"
+                title="Salin Naskah Lengkap"
+              >
+                <i data-lucide="copy" class="w-3 h-3 text-amber-400"></i>
+                <span>Naskah</span>
+              </button>
+              <button
+                type="button"
+                onclick="ExportEngine.copyAllImagePrompts()"
+                class="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1 rounded-lg sm:rounded-md hover:bg-slate-800 text-slate-300 text-xs font-medium transition"
+                title="Salin Semua Prompt Gambar"
+              >
+                <i data-lucide="image" class="w-3 h-3 text-purple-400"></i>
+                <span>Gambar</span>
+              </button>
+              <button
+                type="button"
+                onclick="ExportEngine.copyAllVideoPrompts()"
+                class="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1 rounded-lg sm:rounded-md hover:bg-slate-800 text-slate-300 text-xs font-medium transition"
+                title="Salin Semua Prompt Video Veo/Flow"
+              >
+                <i data-lucide="video" class="w-3 h-3 text-emerald-400"></i>
+                <span>Animasi</span>
+              </button>
+            </div>
+
+            <!-- Prompter & ZIP -->
+            <button
+              type="button"
+              onclick="PrompterEngine.open()"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-2.5 sm:py-1.5 rounded-xl sm:rounded-lg bg-studio-input hover:bg-slate-800 border border-slate-800 text-cyan-300 text-xs font-medium transition"
+              title="Buka Teleprompter Layar Penuh"
+            >
+              <i data-lucide="monitor-play" class="w-3.5 h-3.5"></i>
+              <span>Prompter</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="ExportEngine.exportFullProjectZip()"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-xs font-semibold transition"
+              title="Unduh Seluruh Aset Produksi dalam ZIP"
+            >
+              <i data-lucide="package" class="w-3.5 h-3.5"></i>
+              <span>Export ZIP</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Batch Progress Banner (Hidden by default) -->
+        <div id="batch-progress-bar" class="hidden p-3.5 rounded-xl bg-indigo-950/40 border border-indigo-500/35 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+            <i data-lucide="loader-2" class="w-4 h-4 text-indigo-400 animate-spin shrink-0"></i>
+            <div class="w-full space-y-1">
+              <div class="flex justify-between text-xs font-semibold text-indigo-200">
+                <span id="batch-status-text">Memproses batch...</span>
+                <span id="batch-count-text">0/0</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="batch-progress-fill" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="MediaEngine.cancelBatch()"
+            class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs font-semibold transition"
+          >
+            Hentikan Batch
+          </button>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- STATE 1: LOADING SKELETON                                         -->
+        <!-- ================================================================= -->
+        <div id="loading-state" class="hidden py-20 text-center space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center mx-auto">
+            <i data-lucide="loader-2" class="w-7 h-7 text-indigo-400 animate-spin"></i>
+          </div>
+          <div class="space-y-1.5">
+            <h3 class="text-base font-bold text-white">AI Sedang Meracik Naskah & Storyboard...</h3>
+            <p class="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+              Menyusun hook pembuka, alur narasi berdurasi akurat, timecode tiap segmen, konsistensi karakter & vokal, serta prompt gambar & animasi Veo.
+            </p>
+          </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- STATE 2: EMPTY WORKSPACE PLACEHOLDER                              -->
+        <!-- ================================================================= -->
+        <div id="empty-state" class="py-12 sm:py-20 text-center space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-slate-800/70 border border-slate-700/60 flex items-center justify-center mx-auto">
+            <i data-lucide="pen-tool" class="w-6 h-6 text-slate-400"></i>
+          </div>
+          <div class="space-y-1.5 px-2">
+            <h3 class="text-base font-bold text-slate-200">Workspace Produksi Masih Kosong</h3>
+            <p class="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+              Tulis topik atau ide mentah di tab
+              <button type="button" onclick="UI.switchMobileTab('brief'); document.getElementById('topic-input').focus();" class="text-indigo-400 font-semibold hover:underline">
+                Racik Naskah
+              </button>, atur durasi & gaya visual, lalu klik tombol Generate.
+            </p>
+          </div>
+          <div class="pt-2 flex flex-wrap justify-center gap-2 text-[11px] text-slate-500">
+            <span class="px-2.5 py-1 rounded-full bg-studio-input border border-slate-800">✨ Auto-Segmentasi Scene</span>
+            <span class="px-2.5 py-1 rounded-full bg-studio-input border border-slate-800">🎨 Konsistensi Karakter</span>
+            <span class="px-2.5 py-1 rounded-full bg-studio-input border border-slate-800">🔒 Pengunci Karakter Suara</span>
+            <span class="px-2.5 py-1 rounded-full bg-studio-input border border-slate-800">📦 Export ZIP Siap Edit</span>
+          </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- STATE 3: GENERATED STUDIO WORKSPACE                               -->
+        <!-- ================================================================= -->
+        <div id="result-content" class="hidden space-y-6">
+
+          <!-- Project Title & Quick Downloads Header -->
+          <div class="bg-studio-input border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="space-y-1 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                    PROYEK AKTIF
+                  </span>
+                  <button
+                    type="button"
+                    onclick="ExportEngine.downloadPromptsTxt('image')"
+                    class="text-[11px] text-slate-400 hover:text-indigo-300 flex items-center gap-1 transition"
+                  >
+                    <i data-lucide="file-text" class="w-3 h-3"></i> Unduh Prompt Gambar (.txt)
+                  </button>
+                  <span class="text-slate-700">•</span>
+                  <button
+                    type="button"
+                    onclick="ExportEngine.downloadPromptsTxt('video')"
+                    class="text-[11px] text-slate-400 hover:text-emerald-300 flex items-center gap-1 transition"
+                  >
+                    <i data-lucide="file-video" class="w-3 h-3"></i> Unduh Prompt Video (.txt)
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  id="res-main-title-input"
+                  oninput="ProjectState.updateMeta('mainTitle', this.value)"
+                  class="w-full bg-transparent text-base sm:text-lg font-extrabold text-white border-b border-transparent focus:border-indigo-500 outline-none py-0.5"
+                />
+              </div>
+
+              <button
+                type="button"
+                onclick="MediaEngine.generateFullVoiceOver()"
+                id="btn-tts-full"
+                class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 text-xs font-semibold transition"
+              >
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                <span>Generate Voice-Over Full</span>
+              </button>
+            </div>
+
+            <!-- Full Audio Player Bar (Shown when generated) -->
+            <div id="full-audio-container" class="hidden p-3 rounded-xl bg-blue-950/25 border border-blue-500/30 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2 text-xs text-blue-200 font-semibold">
+                <i data-lucide="disc" class="w-4 h-4 text-blue-400 animate-spin" style="animation-duration: 6s;"></i>
+                <span id="full-audio-label">Voice-Over Lengkap Siap Diputar</span>
+              </div>
+              <div class="flex items-center gap-2 flex-1 justify-end">
+                <audio id="full-audio-player" controls class="h-8 max-w-xs sm:max-w-md"></audio>
+                <a
+                  id="full-audio-download"
+                  href="#"
+                  download="Full_VoiceOver.wav"
+                  class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+                  title="Unduh Audio Full (.WAV)"
+                >
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Studio Drawers: Voice Studio & Character Bible -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5 pt-1">
+                <!-- Google AI Studio Voice Config (Locked Per Project) -->
+              <div class="p-3.5 rounded-xl bg-blue-950/15 border border-blue-500/25 flex flex-col justify-between space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-blue-300 flex items-center gap-1.5">
+                      <i data-lucide="audio-waveform" class="w-3.5 h-3.5 text-blue-400"></i>
+                      Voice-Over Studio
+                    </span>
+                    <span id="voice-lock-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-semibold">
+                      <i data-lucide="lock" class="w-2.5 h-2.5"></i>
+                      <span id="voice-lock-name">Terkunci: Puck</span>
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                    <button
+                      type="button"
+                      onclick="MediaEngine.batchGenerateVoices(true)"
+                      class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:px-2 sm:py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/35 text-blue-200 text-xs sm:text-[10px] font-semibold transition"
+                      title="Rekam ulang semua scene agar memakai karakter suara terkunci saat ini"
+                    >
+                      <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                      <span>Samakan VO</span>
+                    </button>
+                    <button
+                      type="button"
+                      onclick="MediaEngine.previewSelectedVoice()"
+                      id="btn-preview-voice"
+                      class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-[11px] font-medium transition"
+                    >
+                      <i data-lucide="play-circle" class="w-3.5 h-3.5 sm:w-3 sm:h-3 text-cyan-400"></i>
+                      <span id="preview-voice-label">Tes Suara</span>
+                    </button>
+                  </div>
+                  <audio id="voice-sample-player" class="hidden"></audio>
+                </div>
+
+                <!-- Voice Mismatch Alert -->
+                <div id="voice-mismatch-banner" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-950/50 border border-amber-500/35 flex items-center justify-between gap-2 text-[11px] text-amber-200">
+                  <span id="voice-mismatch-text">Beberapa scene memakai suara lama.</span>
+                  <button
+                    type="button"
+                    onclick="MediaEngine.batchGenerateVoices(true)"
+                    class="shrink-0 px-2 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/40 text-amber-100 font-semibold transition"
+                  >
+                    Perbarui Semua
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-2">
+                  <div>
+                    <label for="tts-voice-select" class="block text-[10px] font-semibold text-slate-400 mb-1">Karakter Suara</label>
+                    <select
+                      id="tts-voice-select"
+                      onchange="ProjectState.updateVoiceConfig('voiceName', this.value)"
+                      class="w-full rounded-lg bg-studio-surface border border-slate-700/80 focus:border-blue-500 px-2.5 py-2 sm:px-2 sm:py-1.5 text-xs sm:text-[11px] text-slate-100 outline-none"
+                    >
+                      <optgroup label="Energetic & Upbeat">
+                        <option value="Puck" selected>Puck — Upbeat & Lincah</option>
+                        <option value="Fenrir">Fenrir — Excitable</option>
+                        <option value="Zephyr">Zephyr — Bright & Cerah</option>
+                        <option value="Laomedeia">Laomedeia — Ramah</option>
+                        <option value="Sadachbia">Sadachbia — Lively</option>
+                      </optgroup>
+                      <optgroup label="Informative & Documentary">
+                        <option value="Charon">Charon — Berwibawa</option>
+                        <option value="Rasalgethi">Rasalgethi — Jelas</option>
+                        <option value="Sadaltager">Sadaltager — Edukatif</option>
+                        <option value="Iapetus">Iapetus — Tajam</option>
+                        <option value="Erinome">Erinome — Netral</option>
+                      </optgroup>
+                      <optgroup label="Firm & Dramatic">
+                        <option value="Kore">Kore — Firm & Tegas</option>
+                        <option value="Orus">Orus — Firm & Dalam</option>
+                        <option value="Alnilam">Alnilam — Serius</option>
+                        <option value="Gacrux">Gacrux — Dewasa</option>
+                        <option value="Algenib">Algenib — Berat</option>
+                      </optgroup>
+                      <optgroup label="Smooth, Warm & Storytelling">
+                        <option value="Sulafat">Sulafat — Warm & Hangat</option>
+                        <option value="Aoede">Aoede — Mengalir</option>
+                        <option value="Algieba">Algieba — Smooth</option>
+                        <option value="Despina">Despina — Lembut</option>
+                        <option value="Vindemiatrix">Vindemiatrix — Tenang</option>
+                        <option value="Achernar">Achernar — Puitis</option>
+                        <option value="Enceladus">Enceladus — Intim</option>
+                        <option value="Callirrhoe">Callirrhoe — Santai</option>
+                        <option value="Umbriel">Umbriel — Natural</option>
+                        <option value="Achird">Achird — Bersahabat</option>
+                        <option value="Leda">Leda — Youthful</option>
+                      </optgroup>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="tts-style-select" class="block text-[10px] font-semibold text-slate-400 mb-1">Emosi & Gaya</label>
+                    <select
+                      id="tts-style-select"
+                      onchange="ProjectState.updateVoiceConfig('voiceStyle', this.value)"
+                      class="w-full rounded-lg bg-studio-surface border border-slate-700/80 focus:border-blue-500 px-2.5 py-2 sm:px-2 sm:py-1.5 text-xs sm:text-[11px] text-slate-100 outline-none"
+                    >
+                      <option value="alami, jelas, dan engaging">Natural & Engaging</option>
+                      <option value="gaya narator dokumenter yang berwibawa, tenang, dan mendalam">Dokumenter</option>
+                      <option value="gaya storyteller sinematik penuh penghayatan dan emosi">Storytelling Sinematik</option>
+                      <option value="santai, akrab seperti mengobrol dengan teman, dan ekspresif">Santai & Conversational</option>
+                      <option value="energik, cepat, antusias, dan memikat perhatian">Energik (Shorts/TikTok)</option>
+                      <option value="dramatis, penuh ketegangan, dan misterius">Dramatis & Misterius</option>
+                      <option value="profesional, formal, dan meyakinkan seperti presenter berita">Formal & Berita</option>
+                      <option value="lembut, menenangkan, dan puitis">Tenang & Puitis</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="tts-pace-select" class="block text-[10px] font-semibold text-slate-400 mb-1">Tempo Bicara</label>
+                    <select
+                      id="tts-pace-select"
+                      onchange="ProjectState.updateVoiceConfig('voicePace', this.value)"
+                      class="w-full rounded-lg bg-studio-surface border border-slate-700/80 focus:border-blue-500 px-2.5 py-2 sm:px-2 sm:py-1.5 text-xs sm:text-[11px] text-slate-100 outline-none"
+                    >
+                      <option value="tempo normal yang pas dan mudah diikuti">Normal (1.0x)</option>
+                      <option value="tempo sedikit lebih cepat dan dinamis">Dinamis (1.15x)</option>
+                      <option value="tempo cepat dan padat tanpa jeda panjang">Cepat (1.25x)</option>
+                      <option value="tempo perlahan dengan jeda dramatis di setiap kalimat">Dramatis (0.85x)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Voice Acoustic Consistency Anchor -->
+                <div>
+                  <label for="tts-anchor-input" class="block text-[10px] font-semibold text-blue-300/90 mb-1">
+                    Profil & Jangkar Konsistensi Vokal (Dikunci ke semua scene)
+                  </label>
+                  <input
+                    type="text"
+                    id="tts-anchor-input"
+                    oninput="ProjectState.updateVoiceConfig('voiceAnchor', this.value)"
+                    placeholder="Contoh: intonasi stabil, artikulasi Bahasa Indonesia jernih, warna suara konsisten antar adegan"
+                    class="w-full rounded-lg bg-studio-surface/90 border border-slate-800 focus:border-blue-500/60 px-2.5 py-1.5 text-[11px] text-slate-200 outline-none"
+                  />
+                </div>
+              </div>
+
+              <!-- Character & Visual Consistency Bible (Editable) -->
+              <div class="p-3.5 rounded-xl bg-indigo-950/20 border border-indigo-500/20 flex flex-col justify-between space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                    Character & Style Lock (Editable)
+                  </span>
+                  <span class="text-[10px] text-slate-400">Dikunci ke semua prompt</span>
+                </div>
+                <textarea
+                  id="res-character-bible"
+                  rows="4"
+                  oninput="ProjectState.updateMeta('characterBible', this.value)"
+                  class="w-full flex-1 rounded-lg bg-studio-surface/90 border border-slate-800 focus:border-indigo-500/60 p-2.5 text-xs text-slate-300 leading-relaxed outline-none resize-none"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Storyboard Timeline Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Timeline Segmen</span>
+              <span id="scene-count-pill" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[11px] font-semibold">0 Scene</span>
+            </div>
+            <button
+              type="button"
+              onclick="ProjectState.addNewScene()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition"
+            >
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Tambah Scene Manual</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Scene Cards Container -->
+          <div id="scenes-list" class="space-y-4"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE BOTTOM NAVIGATION BAR (SWITCH BRIEF VS STUDIO)                 -->
+  <!-- ===================================================================== -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#080C16]/95 backdrop-blur-md border-t border-slate-800/90 px-3 py-2">
+    <div class="grid grid-cols-2 gap-2 max-w-md mx-auto">
+      <button
+        type="button"
+        id="mobile-nav-brief"
+        onclick="UI.switchMobileTab('brief')"
+        class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/25"
+      >
+        <i data-lucide="wand-2" class="w-4 h-4"></i>
+        <span>1. Racik Naskah</span>
+      </button>
+      <button
+        type="button"
+        id="mobile-nav-studio"
+        onclick="UI.switchMobileTab('studio')"
+        class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-studio-surface border border-slate-800 text-slate-300"
+      >
+        <i data-lucide="film" class="w-4 h-4 text-pink-400"></i>
+        <span>2. Hasil Studio</span>
+        <span id="mobile-scene-badge" class="hidden px-1.5 py-0.5 rounded-full bg-purple-500/30 text-purple-200 text-[10px] font-extrabold">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-3 shrink-0 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 text-center sm:text-left">
+    <div>AI Story Studio Pro • Script, Storyboard & Voice Production Engine</div>
+    <div>Powered by <span class="text-indigo-400 font-semibold">Google Gemini Multimodal AI</span></div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: CUSTOM API KEY CONFIGURATION (BYOK)                          -->
+  <!-- ===================================================================== -->
+  <div id="api-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-studio-surface border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4 text-rose-400"></i>
+          <span>Konfigurasi API Key (BYOK)</span>
+        </h3>
+        <button type="button" onclick="UI.closeModal('api-modal')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Secara default aplikasi menggunakan kunci runtime bawaan. Jika Anda ingin memakai Gemini API Key pribadi untuk kuota khusus, masukkan di bawah ini (tersimpan lokal di browser Anda).
+      </p>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Google Gemini API Key</label>
+        <input
+          type="password"
+          id="custom-api-key-input"
+          placeholder="AIzaSy..."
+          class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3.5 py-2.5 text-sm text-white outline-none"
+        />
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button
+          type="button"
+          onclick="ApiClient.clearCustomKey()"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
+        >
+          Reset Default
+        </button>
+        <button
+          type="button"
+          onclick="ApiClient.saveCustomKey()"
+          class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
+        >
+          Simpan Kunci
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: TELEPROMPTER FULLSCREEN                                      -->
+  <!-- ===================================================================== -->
+  <div id="prompter-modal" class="hidden fixed inset-0 z-50 bg-[#04060B] flex flex-col">
+    <div class="px-4 sm:px-6 py-3 bg-studio-surface border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <i data-lucide="monitor-play" class="w-5 h-5 text-cyan-400"></i>
+        <span class="font-bold text-sm text-white">Studio Teleprompter</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          id="prompter-play-btn"
+          onclick="PrompterEngine.toggleScroll()"
+          class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition"
+        >
+          <i data-lucide="play" class="w-3.5 h-3.5"></i>
+          <span>Mulai Scroll</span>
+        </button>
+
+        <div class="flex items-center gap-1.5 text-xs text-slate-300">
+          <span>Kecepatan:</span>
+          <input type="range" id="prompter-speed" min="1" max="10" value="3" class="w-20" />
+        </div>
+
+        <div class="flex items-center gap-1.5 text-xs text-slate-300">
+          <span>Font:</span>
+          <button type="button" onclick="PrompterEngine.adjustFont(-4)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">A-</button>
+          <button type="button" onclick="PrompterEngine.adjustFont(4)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">A+</button>
+        </div>
+
+        <button
+          type="button"
+          onclick="PrompterEngine.close()"
+          class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-semibold transition"
+        >
+          Tutup
+        </button>
+      </div>
+    </div>
+
+    <div id="prompter-scroll-area" class="flex-1 overflow-y-auto px-6 sm:px-16 py-16">
+      <div id="prompter-text" class="max-w-3xl mx-auto text-center font-bold text-slate-100 leading-relaxed space-y-10" style="font-size: 32px;"></div>
+      <div class="h-72"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: SAVED PROJECTS DRAWER / MODAL                                -->
+  <!-- ===================================================================== -->
+  <div id="projects-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-studio-surface border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="folder-open" class="w-4 h-4 text-amber-400"></i>
+          <span>Proyek Tersimpan di Browser</span>
+        </h3>
+        <button type="button" onclick="UI.closeModal('projects-modal')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="saved-projects-list" class="max-h-80 overflow-y-auto space-y-2 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: FULLSCREEN IMAGE LIGHTBOX PREVIEW                            -->
+  <!-- ===================================================================== -->
+  <div id="lightbox-modal" onclick="UI.closeModal('lightbox-modal')" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out">
+    <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full flex flex-col items-center gap-3 cursor-default">
+      <div class="w-full flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+        <div class="flex items-center gap-2">
+          <span id="lightbox-caption" class="font-semibold">Preview Visual Scene</span>
+          <span id="lightbox-motion-badge" class="hidden px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-500/40 text-purple-200 text-[11px] font-semibold"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="lightbox-toggle-motion-btn"
+            onclick="UI.toggleLightboxMotion()"
+            class="px-2.5 py-1 rounded-lg bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/40 text-purple-200 text-xs font-semibold flex items-center gap-1 transition"
+          >
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span id="lightbox-motion-btn-label">Putar Animasi</span>
+          </button>
+          <button type="button" onclick="UI.closeModal('lightbox-modal')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div class="overflow-hidden rounded-xl border border-slate-700 shadow-2xl bg-black flex items-center justify-center">
+        <img id="lightbox-img" src="" alt="Preview" class="max-h-[78vh] w-auto object-contain transition-transform" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODULAR JAVASCRIPT APPLICATION ARCHITECTURE                           -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. CONFIG & CONSTANTS
+     * =========================================================================
+     */
+    const CONFIG = {
+      STORAGE_KEY: 'ai_story_studio_pro_projects_v2',
+      CUSTOM_KEY_STORAGE: 'ai_story_studio_pro_custom_key',
+      TEXT_MODELS: ['gemini-3-flash-preview', 'gemini-2.5-flash'],
+      IMAGE_MODELS: ['gemini-2.5-flash-image', 'gemini-3-pro-image-preview'],
+      TTS_MODEL: 'gemini-2.5-flash-preview-tts',
+      SAMPLE_IDEAS: [
+        'Misteri hilangnya kapal SS Ourang Medan di Selat Malaka dan teori konspirasi di baliknya',
+        'Cara mengatur gaji 3 juta per bulan dengan metode 50-30-20 agar tetap bisa investasi',
+        'Sejarah rahasia bagaimana kopi dari Ethiopia bisa menguasai budaya nongkrong dunia',
+        '5 kebiasaan kecil di pagi hari yang diam-diam bikin otak lebih fokus dan produktif'
+      ],
+      SAMPLE_MANUAL_SCRIPT: `Pernahkah kamu merasa waktu 24 jam dalam sehari terasa kurang, padahal kamu sudah bekerja dari pagi sampai malam? Masalahnya sering kali bukan karena kamu malas, melainkan karena otak kita terjebak dalam ilusi kesibukan.\n\nSetiap kali notifikasi ponsel berbunyi, fokus otak kita terpecah dan membutuhkan waktu hingga dua puluh menit untuk kembali ke konsentrasi penuh. Bayangkan berapa jam yang hilang hanya karena kita sering berpindah tugas dalam satu waktu.\n\nKabar baiknya, ada satu aturan sederhana bernama Aturan 90 Menit. Alih-alih memaksa diri bekerja tanpa henti, cobalah fokus penuh pada satu tugas terpenting selama sembilan puluh menit pertama di pagi hari tanpa menyentuh ponsel sama sekali.\n\nSetelah itu, beri otakmu waktu istirahat selama lima belas menit untuk berjalan santai atau minum air putih. Dengan pola ritme alami ini, produktivitasmu bisa meningkat dua kali lipat tanpa harus merasa kelelahan di akhir hari.`,
+      MOTION_PRESETS: {
+        'none': {
+          id: 'none',
+          label: 'Statis (Tanpa Animasi)',
+          cssClass: '',
+          veoPrompt: 'Static locked-off camera shot, subtle ambient lighting',
+          getTransform: () => ({ scale: 1, tx: 0, ty: 0, rot: 0 })
+        },
+        'zoom-in': {
+          id: 'zoom-in',
+          label: 'Zoom In Halus',
+          cssClass: 'anim-zoom-in',
+          veoPrompt: 'Smooth cinematic slow zoom-in push toward the main subject',
+          getTransform: (t) => ({ scale: 1 + 0.22 * t, tx: 0, ty: 0, rot: 0 })
+        },
+        'zoom-out': {
+          id: 'zoom-out',
+          label: 'Zoom Out Sinematik',
+          cssClass: 'anim-zoom-out',
+          veoPrompt: 'Smooth cinematic slow zoom-out pull-back revealing the wider scene',
+          getTransform: (t) => ({ scale: 1.22 - 0.22 * t, tx: 0, ty: 0, rot: 0 })
+        },
+        'pan-right': {
+          id: 'pan-right',
+          label: 'Geser Kanan (Pan Right)',
+          cssClass: 'anim-pan-right',
+          veoPrompt: 'Smooth horizontal camera pan gliding from left to right across the scene',
+          getTransform: (t) => ({ scale: 1.2, tx: -0.06 + 0.12 * t, ty: 0, rot: 0 })
+        },
+        'pan-left': {
+          id: 'pan-left',
+          label: 'Geser Kiri (Pan Left)',
+          cssClass: 'anim-pan-left',
+          veoPrompt: 'Smooth horizontal camera pan gliding from right to left across the scene',
+          getTransform: (t) => ({ scale: 1.2, tx: 0.06 - 0.12 * t, ty: 0, rot: 0 })
+        },
+        'pan-up': {
+          id: 'pan-up',
+          label: 'Geser Atas (Tilt Up)',
+          cssClass: 'anim-pan-up',
+          veoPrompt: 'Smooth vertical camera tilt panning upward from bottom to top',
+          getTransform: (t) => ({ scale: 1.2, tx: 0, ty: 0.06 - 0.12 * t, rot: 0 })
+        },
+        'pan-down': {
+          id: 'pan-down',
+          label: 'Geser Bawah (Tilt Down)',
+          cssClass: 'anim-pan-down',
+          veoPrompt: 'Smooth vertical camera tilt panning downward from top to bottom',
+          getTransform: (t) => ({ scale: 1.2, tx: 0, ty: -0.06 + 0.12 * t, rot: 0 })
+        },
+        'ken-burns-diagonal': {
+          id: 'ken-burns-diagonal',
+          label: 'Ken Burns Diagonal',
+          cssClass: 'anim-ken-burns-diagonal',
+          veoPrompt: 'Classic Ken Burns diagonal slow zoom-in combined with gentle rightward camera drift',
+          getTransform: (t) => ({ scale: 1.05 + 0.2 * t, tx: -0.03 + 0.07 * t, ty: -0.02 + 0.05 * t, rot: 0 })
+        },
+        'handheld-float': {
+          id: 'handheld-float',
+          label: 'Handheld / Melayang',
+          cssClass: 'anim-handheld-float',
+          veoPrompt: 'Organic handheld documentary camera breathing with subtle floating motion',
+          getTransform: (t) => ({
+            scale: 1.14 + 0.02 * Math.sin(t * Math.PI * 2),
+            tx: 0.02 * Math.sin(t * Math.PI * 2),
+            ty: 0.015 * Math.cos(t * Math.PI * 2),
+            rot: 0.008 * Math.sin(t * Math.PI * 2)
+          })
+        },
+        'dramatic-pulse': {
+          id: 'dramatic-pulse',
+          label: 'Dramatic Impact Zoom',
+          cssClass: 'anim-dramatic-pulse',
+          veoPrompt: 'Dramatic fast punch-in zoom followed by tense slow forward creep',
+          getTransform: (t) => {
+            const ease = t < 0.2 ? (t / 0.2) * 0.18 : 0.18 + ((t - 0.2) / 0.8) * 0.07;
+            return { scale: 1 + ease, tx: 0, ty: 0, rot: 0 };
+          }
+        }
+      },
+      AUTO_VARIETY_SEQUENCE: ['zoom-in', 'pan-right', 'zoom-out', 'pan-left', 'ken-burns-diagonal', 'pan-up']
+    };
+
+    /**
+     * =========================================================================
+     * 2. APPLICATION STATE MANAGER
+     * =========================================================================
+     */
+    const ProjectState = {
+      inputMode: 'idea',
+      durationMinutes: 1,
+      generationCount: 0,
+      currentProject: null,
+      isBatchRunning: false,
+      batchCancelled: false,
+
+      getDefaultVoiceConfig() {
+        return {
+          voiceName: document.getElementById('tts-voice-select')?.value || 'Puck',
+          voiceStyle: document.getElementById('tts-style-select')?.value || 'alami, jelas, dan engaging',
+          voicePace: document.getElementById('tts-pace-select')?.value || 'tempo normal yang pas dan mudah diikuti',
+          voiceAnchor: document.getElementById('tts-anchor-input')?.value?.trim() || 'intonasi stabil, artikulasi Bahasa Indonesia jernih, dan register nada konsisten di setiap segmen'
+        };
+      },
+
+      getVoiceConfig() {
+        if (this.currentProject && this.currentProject.voiceConfig) {
+          return this.currentProject.voiceConfig;
+        }
+        return this.getDefaultVoiceConfig();
+      },
+
+      updateVoiceConfig(field, value) {
+        if (!this.currentProject) return;
+        if (!this.currentProject.voiceConfig) {
+          this.currentProject.voiceConfig = this.getDefaultVoiceConfig();
+        }
+        this.currentProject.voiceConfig[field] = value;
+        UI.updateVoiceConsistencyStatus();
+        this.currentProject.scenes.forEach((sc, idx) => {
+          if (sc.audioUrl) {
+            UI.updateSingleSceneCard(idx);
+          }
+        });
+      },
+
+      updateMeta(field, value) {
+        if (!this.currentProject) return;
+        this.currentProject[field] = value;
+      },
+
+      updateSceneField(index, field, value) {
+        if (!this.currentProject || !this.currentProject.scenes[index]) return;
+        this.currentProject.scenes[index][field] = value;
+      },
+
+      createDefaultVisuals(scene, sceneIdx, characterBible = '', visualStyle = '') {
+        const sentences = (scene.narration || '').match(/[^.!?]+[.!?]+/g) || [scene.narration || ''];
+        const chunkSize = Math.max(1, Math.ceil(sentences.length / 3));
+        const cues = [
+          sentences.slice(0, chunkSize).join(' ').trim() || scene.narration || 'Pembuka adegan',
+          sentences.slice(chunkSize, chunkSize * 2).join(' ').trim() || scene.narration || 'Inti penjelasan adegan',
+          sentences.slice(chunkSize * 2).join(' ').trim() || scene.narration || 'Penutup & transisi adegan'
+        ];
+        const shotAngles = ['Wide Establishing Shot', 'Medium Shot', 'Close-Up Detail Shot'];
+        const baseImgPrompt = scene.imagePrompt || `${characterBible}, ${visualStyle}`;
+        const baseVeoPrompt = scene.videoPromptVeo || 'Smooth cinematic camera motion, natural lighting';
+
+        return [0, 1, 2].map((vIdx) => {
+          const existing = Array.isArray(scene.visuals) ? scene.visuals[vIdx] : null;
+          const motionId =
+            existing?.motionEffect ||
+            CONFIG.AUTO_VARIETY_SEQUENCE[(sceneIdx * 3 + vIdx) % CONFIG.AUTO_VARIETY_SEQUENCE.length];
+
+          return {
+            visualNumber: vIdx + 1,
+            narrationCue: existing?.narrationCue || cues[vIdx],
+            cameraDirection: existing?.cameraDirection || (vIdx === 0 && scene.cameraDirection ? scene.cameraDirection : shotAngles[vIdx]),
+            imagePrompt: existing?.imagePrompt || `${baseImgPrompt} (${shotAngles[vIdx]})`,
+            videoPromptVeo: existing?.videoPromptVeo || baseVeoPrompt,
+            imageUrl: existing?.imageUrl || (vIdx === 0 ? scene.imageUrl || null : null),
+            isGeneratingImage: false,
+            motionEffect: motionId,
+            isPlayingMotion: Boolean(existing?.imageUrl && motionId !== 'none'),
+            isRenderingVideo: false,
+            animatedVideoUrl: existing?.animatedVideoUrl || null
+          };
+        });
+      },
+
+      normalizeScene(scene, idx, characterBible = '', visualStyle = '') {
+        return {
+          ...scene,
+          sceneNumber: idx + 1,
+          visuals: this.createDefaultVisuals(scene, idx, characterBible, visualStyle),
+          audioUrl: scene.audioUrl || null,
+          audioVoiceName: scene.audioVoiceName || null,
+          audioStyle: scene.audioStyle || null,
+          audioPace: scene.audioPace || null,
+          isGeneratingAudio: false
+        };
+      },
+
+      updateVisualField(sceneIndex, visualIndex, field, value) {
+        const visual = this.currentProject?.scenes?.[sceneIndex]?.visuals?.[visualIndex];
+        if (!visual) return;
+        visual[field] = value;
+      },
+
+      setVisualMotion(sceneIndex, visualIndex, motionId, syncToVeoPrompt = false) {
+        const proj = this.currentProject;
+        const scene = proj?.scenes?.[sceneIndex];
+        const visual = scene?.visuals?.[visualIndex];
+        if (!visual) return;
+
+        const preset = CONFIG.MOTION_PRESETS[motionId] || CONFIG.MOTION_PRESETS['zoom-in'];
+        visual.motionEffect = preset.id;
+        visual.animatedVideoUrl = null;
+        visual.isPlayingMotion = Boolean(visual.imageUrl && preset.id !== 'none');
+
+        if (syncToVeoPrompt && preset.id !== 'none') {
+          const cleanBase = visual.videoPromptVeo.replace(/^\[Motion:[^\]]+\]\s*/i, '');
+          visual.videoPromptVeo = `[Motion: ${preset.veoPrompt}] ${cleanBase}`;
+        }
+
+        UI.updateSingleSceneCard(sceneIndex);
+        if (syncToVeoPrompt) {
+          UI.showToast(`Prompt Veo Scene ${scene.sceneNumber} • Visual ${visual.visualNumber} disinkronkan dengan "${preset.label}".`, 'success');
+        }
+      },
+
+      toggleVisualMotionPreview(sceneIndex, visualIndex) {
+        const visual = this.currentProject?.scenes?.[sceneIndex]?.visuals?.[visualIndex];
+        if (!visual) return;
+        if (!visual.imageUrl) {
+          return UI.showToast('Generate gambar visual ini terlebih dahulu untuk memutar animasi.', 'info');
+        }
+        if (!visual.motionEffect || visual.motionEffect === 'none') {
+          visual.motionEffect = 'zoom-in';
+        }
+        visual.isPlayingMotion = !visual.isPlayingMotion;
+        UI.updateSingleSceneCard(sceneIndex);
+      },
+
+      applyGlobalMotion(mode) {
+        const proj = this.currentProject;
+        if (!proj) return UI.showToast('Generate naskah terlebih dahulu sebelum mengatur animasi.', 'error');
+
+        let totalVisuals = 0;
+        proj.scenes.forEach((scene, sIdx) => {
+          scene.visuals.forEach((visual, vIdx) => {
+            const flatIdx = sIdx * 3 + vIdx;
+            const chosenId =
+              mode === 'auto-variety'
+                ? CONFIG.AUTO_VARIETY_SEQUENCE[flatIdx % CONFIG.AUTO_VARIETY_SEQUENCE.length]
+                : mode;
+            visual.motionEffect = chosenId;
+            visual.animatedVideoUrl = null;
+            visual.isPlayingMotion = Boolean(visual.imageUrl && chosenId !== 'none');
+            totalVisuals++;
+          });
+        });
+
+        UI.renderProjectResult();
+        const label =
+          mode === 'auto-variety'
+            ? 'Variasi Sinematik Otomatis'
+            : CONFIG.MOTION_PRESETS[mode]?.label || mode;
+        UI.showToast(`Gaya animasi "${label}" diterapkan ke seluruh ${totalVisuals} visual!`, 'success');
+      },
+
+      moveScene(index, direction) {
+        const proj = this.currentProject;
+        if (!proj) return;
+        const targetIndex = index + direction;
+        if (targetIndex < 0 || targetIndex >= proj.scenes.length) return;
+
+        const temp = proj.scenes[index];
+        proj.scenes[index] = proj.scenes[targetIndex];
+        proj.scenes[targetIndex] = temp;
+
+        this.reindexScenes();
+        UI.renderProjectResult();
+        UI.showToast(`Urutan Scene ${targetIndex + 1} diperbarui.`, 'info');
+      },
+
+      splitScene(index) {
+        const proj = this.currentProject;
+        if (!proj) return;
+        const target = proj.scenes[index];
+        const sentences = target.narration.match(/[^.!?]+[.!?]+/g) || [target.narration];
+
+        let firstHalf = '';
+        let secondHalf = '';
+
+        if (sentences.length < 2) {
+          const words = target.narration.split(' ');
+          const mid = Math.ceil(words.length / 2);
+          firstHalf = words.slice(0, mid).join(' ');
+          secondHalf = words.slice(mid).join(' ') || '(Lanjutan adegan)';
+        } else {
+          const mid = Math.ceil(sentences.length / 2);
+          firstHalf = sentences.slice(0, mid).join(' ').trim();
+          secondHalf = sentences.slice(mid).join(' ').trim();
+        }
+
+        target.narration = firstHalf;
+        target.audioUrl = null;
+        target.audioVoiceName = null;
+        target.audioStyle = null;
+        target.audioPace = null;
+        target.visuals = this.createDefaultVisuals(
+          { narration: firstHalf, cameraDirection: target.cameraDirection, imagePrompt: target.visuals?.[0]?.imagePrompt, videoPromptVeo: target.visuals?.[0]?.videoPromptVeo },
+          index,
+          proj.characterBible,
+          proj.visualStyle
+        );
+
+        const cloned = this.normalizeScene(
+          {
+            sceneTitle: target.sceneTitle + ' (Bagian 2)',
+            timecode: target.timecode,
+            narration: secondHalf,
+            cameraDirection: target.cameraDirection,
+            imagePrompt: target.visuals?.[2]?.imagePrompt || `${proj.characterBible}, ${proj.visualStyle}`,
+            videoPromptVeo: target.visuals?.[2]?.videoPromptVeo || 'Smooth cinematic camera motion'
+          },
+          index + 1,
+          proj.characterBible,
+          proj.visualStyle
+        );
+
+        proj.scenes.splice(index + 1, 0, cloned);
+        this.reindexScenes();
+        UI.renderProjectResult();
+        UI.showToast('Scene berhasil dipecah menjadi 2 bagian (masing-masing 3 visual).', 'info');
+      },
+
+      deleteScene(index) {
+        const proj = this.currentProject;
+        if (!proj || proj.scenes.length <= 1) {
+          UI.showToast('Minimal harus tersisa 1 scene dalam proyek.', 'error');
+          return;
+        }
+        proj.scenes.splice(index, 1);
+        this.reindexScenes();
+        UI.renderProjectResult();
+        UI.showToast('Scene dihapus dari timeline.', 'info');
+      },
+
+      addNewScene() {
+        const proj = this.currentProject;
+        if (!proj) return;
+        const newIdx = proj.scenes.length;
+        const newScene = this.normalizeScene(
+          {
+            sceneNumber: newIdx + 1,
+            timecode: '00:00 - 00:12',
+            sceneTitle: 'Adegan Tambahan',
+            narration: 'Pembuka adegan baru yang menarik perhatian. Penjelasan inti dari topik yang sedang dibahas. Kesimpulan singkat untuk transisi ke adegan berikutnya.',
+            cameraDirection: 'Medium Shot',
+            imagePrompt: `${proj.characterBible}, standing in modern atmospheric environment, ${proj.visualStyle}`,
+            videoPromptVeo: 'Slow cinematic push-in camera movement, subtle ambient motion, natural lighting'
+          },
+          newIdx,
+          proj.characterBible,
+          proj.visualStyle
+        );
+        proj.scenes.push(newScene);
+        this.reindexScenes();
+        UI.renderProjectResult();
+        UI.showToast('Scene baru dengan 3 slot visual ditambahkan di akhir timeline.', 'success');
+      },
+
+      reindexScenes() {
+        if (!this.currentProject) return;
+        this.currentProject.scenes.forEach((s, i) => {
+          s.sceneNumber = i + 1;
+          if (Array.isArray(s.visuals)) {
+            s.visuals.forEach((v, vIdx) => {
+              v.visualNumber = vIdx + 1;
+            });
+          }
+        });
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 3. GEMINI API CLIENT & KEY MANAGER
+     * =========================================================================
+     */
+    const ApiClient = {
+      getEffectiveKey() {
+        return localStorage.getItem(CONFIG.CUSTOM_KEY_STORAGE) || '';
+      },
+
+      saveCustomKey() {
+        const val = document.getElementById('custom-api-key-input').value.trim();
+        if (val) {
+          localStorage.setItem(CONFIG.CUSTOM_KEY_STORAGE, val);
+          UI.showToast('API Key pribadi berhasil disimpan untuk sesi browser ini.', 'success');
+        } else {
+          localStorage.removeItem(CONFIG.CUSTOM_KEY_STORAGE);
+          UI.showToast('Menggunakan API Key bawaan sistem.', 'info');
+        }
+        UI.updateApiKeyBadge();
+        UI.closeModal('api-modal');
+      },
+
+      clearCustomKey() {
+        localStorage.removeItem(CONFIG.CUSTOM_KEY_STORAGE);
+        document.getElementById('custom-api-key-input').value = '';
+        UI.updateApiKeyBadge();
+        UI.showToast('Kembali menggunakan kunci bawaan sistem.', 'info');
+        UI.closeModal('api-modal');
+      },
+
+      async fetchWithBackoff(url, options, maxRetries = 4) {
+        let delay = 1000;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          try {
+            const response = await fetch(url, options);
+            if (response.status === 429 || response.status >= 500) {
+              if (attempt === maxRetries) {
+                const errText = await response.text();
+                throw new Error(`Server sibuk (${response.status}): ${errText}`);
+              }
+              await new Promise((r) => setTimeout(r, delay));
+              delay *= 2;
+              continue;
+            }
+            return response;
+          } catch (err) {
+            if (attempt === maxRetries) throw err;
+            await new Promise((r) => setTimeout(r, delay));
+            delay *= 2;
+          }
+        }
+      },
+
+      async generateWithFallback(models, payload) {
+        const apiKey = this.getEffectiveKey();
+        let lastError = null;
+
+        for (const model of models) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            const res = await this.fetchWithBackoff(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            const rawText = await res.text();
+            let data = {};
+            if (rawText && rawText.trim()) {
+              try {
+                data = JSON.parse(rawText);
+              } catch (parseErr) {
+                throw new Error(`Respons tidak valid dari model ${model} (HTTP ${res.status}): ${rawText.slice(0, 140)}`);
+              }
+            } else if (!res.ok) {
+              throw new Error(`Server mengembalikan respons kosong (HTTP ${res.status}) pada model ${model}`);
+            }
+
+            if (!res.ok) {
+              throw new Error(data?.error?.message || `Gagal memanggil model ${model} (HTTP ${res.status})`);
+            }
+            return data;
+          } catch (err) {
+            lastError = err;
+            console.warn(`Fallback dari model ${model}:`, err.message);
+          }
+        }
+        throw lastError || new Error('Semua model AI gagal merespons.');
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 4. SCRIPT & STORYBOARD GENERATION ENGINE
+     * =========================================================================
+     */
+    const ScriptEngine = {
+      async handleGenerate(e) {
+        e.preventDefault();
+        const isManualMode = ProjectState.inputMode === 'manual';
+        const visualStyle = document.getElementById('visual-style').value;
+        const aspectRatio = document.getElementById('aspect-ratio').value;
+        const platform = document.getElementById('platform-select').value;
+        const persona = document.getElementById('persona-select').value;
+        const tone = document.getElementById('tone-select').value;
+
+        let topic = '';
+        let durationMin = ProjectState.durationMinutes;
+        let systemInstruction = '';
+        let userPrompt = '';
+        let manualScriptRaw = '';
+
+        if (isManualMode) {
+          manualScriptRaw = document.getElementById('manual-script-input').value.trim();
+          if (!manualScriptRaw) {
+            UI.showToast('Tempel atau tulis naskah Anda terlebih dahulu!', 'error');
+            document.getElementById('manual-script-input').focus();
+            return;
+          }
+
+          const words = manualScriptRaw.split(/\s+/).filter(Boolean);
+          if (words.length < 8) {
+            UI.showToast('Naskah terlalu pendek. Masukkan minimal beberapa kalimat agar dapat dibagi per scene.', 'error');
+            return;
+          }
+
+          const customTitle = document.getElementById('manual-title-input').value.trim();
+          const sceneTargetPref = document.getElementById('manual-scene-target').value;
+          const keepExact = document.getElementById('manual-keep-exact').checked;
+
+          durationMin = Math.max(1, Math.round(words.length / 145));
+          topic = customTitle || (words.slice(0, 10).join(' ') + (words.length > 10 ? '...' : ''));
+
+          const sceneTargetInstruction =
+            sceneTargetPref === 'auto'
+              ? 'Bagi naskah menjadi jumlah scene yang paling natural sesuai pergantian topik, paragraf, atau alur cerita (ideal 15-45 kata per scene).'
+              : `Bagi naskah menjadi sekitar ${sceneTargetPref} scene berurutan yang proporsional.`;
+
+          const exactnessRule = keepExact
+            ? 'WAJIB PERTAHANKAN TEKS NASKAH PENGGUNA 100% PERSIS (VERBATIM)! Jangan menambah, menghapus, meringkas, atau mengubah kata-kata pada bagian narration. Jika seluruh narration dari Scene 1 sampai akhir digabungkan, teksnya harus sama persis dengan naskah asli pengguna.'
+            : 'Pertahankan alur dan makna asli naskah pengguna secara utuh, Anda hanya boleh merapikan tanda baca atau jeda kalimat ringan agar nyaman dibacakan sebagai Voice-Over.';
+
+          systemInstruction = `Anda adalah Sutradara Konten Video Profesional & Storyboard Architect AI.
+Tugas Anda adalah menerima NASKAH LENGKAP yang sudah ditulis oleh pengguna, membaginya secara kronologis ke dalam beberapa scene (segmen), dan merancang TEPAT 3 VISUAL (sub-shot) untuk setiap scene.
+Aturan Wajib:
+1. ${exactnessRule}
+2. ${sceneTargetInstruction}
+3. Hitung 'timecode' berurutan mulai dari "00:00" berdasarkan estimasi kecepatan baca ~145 kata per menit (sekitar 2.4 kata per detik).
+4. ${customTitle ? `Gunakan judul utama proyek: "${customTitle}".` : 'Buat mainTitle yang menarik dan relevan dengan isi naskah pengguna.'}
+5. Buat 'characterBible' dalam Bahasa Inggris yang mendeskripsikan penampilan fisik, pakaian, dan gaya visual karakter/subjek utama agar konsisten di semua scene.
+6. Buat 'voiceAnchor' dalam Bahasa Indonesia (1 kalimat singkat) yang mendeskripsikan karakteristik vokal narator yang paling cocok dengan suasana naskah pengguna agar suara Voice-Over konsisten dari awal sampai akhir.
+7. Untuk SETIAP scene, pecah 'narration' scene tersebut menjadi TEPAT 3 VISUAL berurutan di dalam array 'visuals' (Visual 1: Awal narasi scene, Visual 2: Inti narasi scene, Visual 3: Akhir narasi scene):
+   - 'visualNumber': 1, 2, dan 3.
+   - 'narrationCue': Kutipan bagian kalimat dari 'narration' scene tersebut yang diilustrasikan oleh visual ini.
+   - 'cameraDirection': Teknik pengambilan gambar bervariasi antar 3 visual (contoh: Visual 1 Wide Establishing Shot, Visual 2 Medium Shot, Visual 3 Close-Up Detail).
+   - 'imagePrompt': Prompt gambar detail dalam Bahasa Inggris yang menggambarkan 'narrationCue' secara spesifik + menyertakan deskripsi karakter dari characterBible + style "${visualStyle}", tanpa teks/tulisan/watermark di dalam gambar.
+   - 'videoPromptVeo': Prompt gerakan kamera dan aksi sinematik dalam Bahasa Inggris khusus untuk Google Veo / Google Flow.`;
+
+          userPrompt = `Bagi naskah manual berikut menjadi segmen scene dan 3 visual per scene:
+- Platform: ${platform} (Rasio ${aspectRatio})
+- Gaya Visual: ${visualStyle}
+- Total Kata Naskah: ${words.length} kata (Estimasi ~${durationMin} menit)
+
+=== NASKAH PENGGUNA ===
+${manualScriptRaw}`;
+        } else {
+          topic = document.getElementById('topic-input').value.trim();
+          if (!topic) {
+            UI.showToast('Masukkan ide atau topik utamanya terlebih dahulu!', 'error');
+            document.getElementById('topic-input').focus();
+            return;
+          }
+
+          const keywords = document.getElementById('keywords-input').value.trim();
+          const targetScenesCount = Math.min(20, Math.max(4, durationMin * 3));
+          const targetWords = durationMin * 145;
+
+          systemInstruction = `Anda adalah Sutradara Konten Video Profesional & Scriptwriter AI.
+Tugas Anda adalah mengubah ide mentah menjadi naskah video lengkap yang tersegmentasi menjadi scene-by-scene siap produksi, di mana SETIAP 1 SCENE WAJIB dibagi menjadi TEPAT 3 VISUAL (sub-shot) yang selaras secara kronologis dengan alur narasi scene tersebut.
+Aturan Wajib:
+1. Gunakan Bahasa Indonesia yang natural sesuai Persona (${persona}) dan Tone (${tone}) untuk bagian 'narration' (Voice-Over). Pastikan pembukaan scene 1 memiliki Hook yang kuat.
+2. Pastikan total panjang narasi mendekati ${targetWords} kata (untuk durasi ${durationMin} menit) dibagi secara proporsional ke dalam sekitar ${targetScenesCount} scene berurutan.
+3. Buat 'characterBible' dalam Bahasa Inggris yang mendeskripsikan penampilan fisik, pakaian, dan gaya visual karakter utama agar konsisten di semua scene.
+4. Buat 'voiceAnchor' dalam Bahasa Indonesia (1 kalimat singkat) yang mendeskripsikan karakteristik vokal narator (register nada, kestabilan emosi, artikulasi) agar suara Voice-Over tetap konsisten dari Scene 1 sampai akhir.
+5. Untuk SETIAP scene, pecah narasinya menjadi TEPAT 3 VISUAL berurutan di dalam array 'visuals' (Visual 1: Awal narasi scene, Visual 2: Tengah/Inti narasi scene, Visual 3: Akhir/Penutup narasi scene):
+   - 'visualNumber': 1, 2, dan 3.
+   - 'narrationCue': Kutipan bagian kalimat dari 'narration' scene tersebut yang diilustrasikan oleh visual ini (gabungan 3 narrationCue mencakup seluruh narasi scene).
+   - 'cameraDirection': Teknik pengambilan gambar bervariasi antar 3 visual (contoh: Visual 1 Wide Establishing Shot, Visual 2 Medium Action Shot, Visual 3 Dramatic Close-Up).
+   - 'imagePrompt': Prompt gambar detail dalam Bahasa Inggris yang menggambarkan 'narrationCue' secara spesifik + menyertakan deskripsi karakter dari characterBible + style "${visualStyle}", tanpa teks/tulisan/watermark di dalam gambar.
+   - 'videoPromptVeo': Prompt gerakan kamera dan aksi sinematik dalam Bahasa Inggris khusus untuk Google Veo / Google Flow.`;
+
+          userPrompt = `Buat paket produksi video lengkap (dengan pembagian 3 visual per scene sesuai narasi) untuk:
+- Topik/Ide: ${topic}
+- Platform: ${platform} (Rasio ${aspectRatio})
+- Target Durasi: ${durationMin} menit (~${targetScenesCount} scene, total ~${targetScenesCount * 3} visual)
+- Gaya Visual: ${visualStyle}
+- Kata Kunci/Poin Khusus: ${keywords || 'Tidak ada'}`;
+        }
+
+        UI.setGeneratingScriptState(true);
+
+        const payload = {
+          contents: [{ parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                mainTitle: { type: 'STRING' },
+                characterBible: { type: 'STRING' },
+                voiceAnchor: { type: 'STRING' },
+                scenes: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      sceneNumber: { type: 'INTEGER' },
+                      timecode: { type: 'STRING' },
+                      sceneTitle: { type: 'STRING' },
+                      narration: { type: 'STRING' },
+                      cameraDirection: { type: 'STRING' },
+                      visuals: {
+                        type: 'ARRAY',
+                        items: {
+                          type: 'OBJECT',
+                          properties: {
+                            visualNumber: { type: 'INTEGER' },
+                            narrationCue: { type: 'STRING' },
+                            cameraDirection: { type: 'STRING' },
+                            imagePrompt: { type: 'STRING' },
+                            videoPromptVeo: { type: 'STRING' }
+                          },
+                          required: ['visualNumber', 'narrationCue', 'cameraDirection', 'imagePrompt', 'videoPromptVeo']
+                        }
+                      }
+                    },
+                    required: ['sceneNumber', 'timecode', 'sceneTitle', 'narration', 'cameraDirection', 'visuals']
+                  }
+                }
+              },
+              required: ['mainTitle', 'characterBible', 'voiceAnchor', 'scenes']
+            }
+          }
+        };
+
+        try {
+          const data = await ApiClient.generateWithFallback(CONFIG.TEXT_MODELS, payload);
+          const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawJson) throw new Error('Respons AI kosong atau tidak valid.');
+
+          const parsed = JSON.parse(rawJson);
+          const initialVoiceCfg = ProjectState.getDefaultVoiceConfig();
+          if (parsed.voiceAnchor) {
+            initialVoiceCfg.voiceAnchor = parsed.voiceAnchor;
+          }
+
+          ProjectState.currentProject = {
+            id: 'proj_' + Date.now(),
+            createdAt: new Date().toISOString(),
+            inputMode: ProjectState.inputMode,
+            manualScript: manualScriptRaw,
+            topic,
+            durationMin,
+            visualStyle,
+            aspectRatio,
+            platform,
+            persona,
+            tone,
+            mainTitle: parsed.mainTitle,
+            characterBible: parsed.characterBible,
+            voiceConfig: initialVoiceCfg,
+            fullAudioUrl: null,
+            scenes: parsed.scenes.map((sc, idx) =>
+              ProjectState.normalizeScene(sc, idx, parsed.characterBible, visualStyle)
+            )
+          };
+
+          ProjectState.generationCount++;
+          document.getElementById('usage-counter-text').textContent = `Sesi: ${ProjectState.generationCount} Generate`;
+
+          UI.renderProjectResult();
+          const successAction = isManualMode ? 'membagi naskah menjadi' : 'meracik';
+          UI.showToast(`Berhasil ${successAction} ${ProjectState.currentProject.scenes.length} scene (${ProjectState.currentProject.scenes.length * 3} visual)!`, 'success');
+        } catch (err) {
+          console.error(err);
+          UI.showToast(`Error: ${err.message}`, 'error');
+          document.getElementById('empty-state').classList.remove('hidden');
+        } finally {
+          UI.setGeneratingScriptState(false);
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 5. MULTIMODAL MEDIA ENGINE (IMAGE RENDERING & CONSISTENT TTS VOICE)
+     * =========================================================================
+     */
+    const MediaEngine = {
+      async generateSceneVisualImage(sceneIndex, visualIndex, skipFullRerender = false) {
+        const proj = ProjectState.currentProject;
+        const scene = proj?.scenes?.[sceneIndex];
+        const visual = scene?.visuals?.[visualIndex];
+        if (!visual || visual.isGeneratingImage) return;
+
+        visual.isGeneratingImage = true;
+        if (skipFullRerender) {
+          UI.updateSingleSceneCard(sceneIndex);
+        } else {
+          UI.renderProjectResult();
+        }
+
+        try {
+          const fullPrompt = `${visual.imagePrompt}. Narration context: "${visual.narrationCue}". Shot framing: ${visual.cameraDirection}. Character & visual reference consistency: ${proj.characterBible}. Art style: ${proj.visualStyle}. Ultra detailed, clean composition, strictly no text, no subtitles, no watermarks.`;
+
+          const payload = {
+            contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
+            generationConfig: {
+              responseModalities: ['IMAGE'],
+              imageConfig: {
+                aspectRatio: proj.aspectRatio
+              }
+            }
+          };
+
+          const result = await ApiClient.generateWithFallback(CONFIG.IMAGE_MODELS, payload);
+          const part = result?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
+
+          if (!part || !part.inlineData?.data) {
+            throw new Error('Model tidak mengembalikan data gambar.');
+          }
+
+          visual.imageUrl = `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+          visual.animatedVideoUrl = null;
+          visual.isPlayingMotion = Boolean(visual.motionEffect && visual.motionEffect !== 'none');
+          UI.showToast(`Scene ${scene.sceneNumber} • Visual ${visual.visualNumber} selesai dirender!`, 'success');
+        } catch (err) {
+          console.error(err);
+          UI.showToast(`Gagal Scene ${scene.sceneNumber} Visual ${visual.visualNumber}: ${err.message}`, 'error');
+        } finally {
+          visual.isGeneratingImage = false;
+          if (skipFullRerender) {
+            UI.updateSingleSceneCard(sceneIndex);
+          } else {
+            UI.renderProjectResult();
+          }
+        }
+      },
+
+      async generateAllVisualsInScene(sceneIndex) {
+        const proj = ProjectState.currentProject;
+        const scene = proj?.scenes?.[sceneIndex];
+        if (!scene) return;
+        if (ProjectState.isBatchRunning) return UI.showToast('Proses batch lain sedang berjalan...', 'info');
+
+        const pendingVisuals = scene.visuals
+          .map((v, vIdx) => (!v.imageUrl ? vIdx : -1))
+          .filter((vIdx) => vIdx !== -1);
+
+        const targetIndices = pendingVisuals.length > 0 ? pendingVisuals : [0, 1, 2];
+
+        ProjectState.isBatchRunning = true;
+        ProjectState.batchCancelled = false;
+        UI.updateBatchProgress(true, `Merender 3 Visual Scene ${scene.sceneNumber}...`, 0, targetIndices.length);
+
+        for (let step = 0; step < targetIndices.length; step++) {
+          if (ProjectState.batchCancelled) break;
+          const vIdx = targetIndices[step];
+          UI.updateBatchProgress(true, `Scene ${scene.sceneNumber} • Visual ${vIdx + 1}/3...`, step, targetIndices.length);
+          await this.generateSceneVisualImage(sceneIndex, vIdx, true);
+        }
+
+        const wasCancelled = ProjectState.batchCancelled;
+        ProjectState.isBatchRunning = false;
+        ProjectState.batchCancelled = false;
+        UI.updateBatchProgress(false);
+        UI.showToast(
+          wasCancelled ? 'Proses render scene dihentikan.' : `3 Visual untuk Scene ${scene.sceneNumber} selesai dirender!`,
+          wasCancelled ? 'info' : 'success'
+        );
+      },
+
+      async batchGenerateImages() {
+        const proj = ProjectState.currentProject;
+        if (!proj) return UI.showToast('Generate naskah terlebih dahulu sebelum Batch Visual!', 'error');
+        if (ProjectState.isBatchRunning) return UI.showToast('Proses batch lain sedang berjalan...', 'info');
+
+        const pendingTasks = [];
+        proj.scenes.forEach((s, sIdx) => {
+          s.visuals.forEach((v, vIdx) => {
+            if (!v.imageUrl) {
+              pendingTasks.push({ sIdx, vIdx, sceneNumber: s.sceneNumber, visualNumber: v.visualNumber });
+            }
+          });
+        });
+
+        if (pendingTasks.length === 0) {
+          return UI.showToast('Semua visual di seluruh scene sudah digenerate.', 'info');
+        }
+
+        ProjectState.isBatchRunning = true;
+        ProjectState.batchCancelled = false;
+        UI.updateBatchProgress(true, 'Merender Semua Visual Storyboard...', 0, pendingTasks.length);
+
+        for (let step = 0; step < pendingTasks.length; step++) {
+          if (ProjectState.batchCancelled) break;
+          const task = pendingTasks[step];
+          UI.updateBatchProgress(
+            true,
+            `Scene ${task.sceneNumber} • Visual ${task.visualNumber}/3...`,
+            step,
+            pendingTasks.length
+          );
+          await this.generateSceneVisualImage(task.sIdx, task.vIdx, true);
+        }
+
+        const wasCancelled = ProjectState.batchCancelled;
+        ProjectState.isBatchRunning = false;
+        ProjectState.batchCancelled = false;
+        UI.updateBatchProgress(false);
+        UI.showToast(
+          wasCancelled ? 'Batch visual dihentikan.' : 'Seluruh visual storyboard selesai dirender!',
+          wasCancelled ? 'info' : 'success'
+        );
+      },
+
+      base64ToArrayBuffer(base64) {
+        const binaryString = atob(base64);
+        const len = binaryString.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes.buffer;
+      },
+
+      pcmToWav(pcm16, sampleRate = 24000) {
+        const numChannels = 1;
+        const byteRate = sampleRate * numChannels * 2;
+        const blockAlign = numChannels * 2;
+        const dataSize = pcm16.length * 2;
+        const buffer = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buffer);
+
+        const writeString = (offset, str) => {
+          for (let i = 0; i < str.length; i++) {
+            view.setUint8(offset + i, str.charCodeAt(i));
+          }
+        };
+
+        writeString(0, 'RIFF');
+        view.setUint32(4, 36 + dataSize, true);
+        writeString(8, 'WAVE');
+        writeString(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, byteRate, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, 16, true);
+        writeString(36, 'data');
+        view.setUint32(40, dataSize, true);
+
+        let offset = 44;
+        for (let i = 0; i < pcm16.length; i++, offset += 2) {
+          view.setInt16(offset, pcm16[i], true);
+        }
+        return new Blob([view], { type: 'audio/wav' });
+      },
+
+      async synthesizeSpeechToUrl(textToSpeak) {
+        const apiKey = ApiClient.getEffectiveKey();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${CONFIG.TTS_MODEL}:generateContent?key=${apiKey}`;
+
+        const voiceCfg = ProjectState.getVoiceConfig();
+        const selectedVoice = voiceCfg.voiceName;
+        const selectedStyle = voiceCfg.voiceStyle;
+        const selectedPace = voiceCfg.voicePace;
+        const voiceAnchor = voiceCfg.voiceAnchor || 'intonasi stabil dan artikulasi jernih';
+
+        const directorPrompt = `Bacakan naskah Bahasa Indonesia berikut dengan karakter suara yang konsisten (${voiceAnchor}), gaya ${selectedStyle}, dan ${selectedPace}: "${textToSpeak}"`;
+
+        const payload = {
+          contents: [{ parts: [{ text: directorPrompt }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: selectedVoice }
+              }
+            }
+          },
+          model: CONFIG.TTS_MODEL
+        };
+
+        const res = await ApiClient.fetchWithBackoff(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = await res.text();
+        let result = {};
+        if (rawText && rawText.trim()) {
+          try {
+            result = JSON.parse(rawText);
+          } catch (parseErr) {
+            throw new Error(`Respons TTS tidak valid (HTTP ${res.status})`);
+          }
+        }
+        if (!res.ok) {
+          throw new Error(result?.error?.message || `Gagal memanggil Gemini TTS (HTTP ${res.status}).`);
+        }
+
+        const part = result?.candidates?.[0]?.content?.parts?.[0];
+        const audioData = part?.inlineData?.data;
+        const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+
+        if (!audioData) throw new Error('Audio TTS tidak ditemukan pada respons.');
+
+        const rateMatch = mimeType.match(/rate=(\d+)/);
+        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+        const pcmBuffer = this.base64ToArrayBuffer(audioData);
+        const pcm16 = new Int16Array(pcmBuffer);
+        const wavBlob = this.pcmToWav(pcm16, sampleRate);
+
+        return {
+          audioUrl: URL.createObjectURL(wavBlob),
+          voiceName: selectedVoice,
+          voiceStyle: selectedStyle,
+          voicePace: selectedPace
+        };
+      },
+
+      isSceneVoiceConsistent(scene) {
+        if (!scene.audioUrl) return true;
+        const cfg = ProjectState.getVoiceConfig();
+        return (
+          scene.audioVoiceName === cfg.voiceName &&
+          scene.audioStyle === cfg.voiceStyle &&
+          scene.audioPace === cfg.voicePace
+        );
+      },
+
+      async previewSelectedVoice() {
+        const btn = document.getElementById('btn-preview-voice');
+        const label = document.getElementById('preview-voice-label');
+        const player = document.getElementById('voice-sample-player');
+        const voiceName = ProjectState.getVoiceConfig().voiceName;
+
+        btn.disabled = true;
+        label.textContent = 'Memuat...';
+
+        try {
+          const sampleText = `Halo! Saya ${voiceName}. Ini adalah pratinjau karakter suara yang dikunci untuk seluruh adegan proyek video Anda.`;
+          const { audioUrl } = await this.synthesizeSpeechToUrl(sampleText);
+          player.src = audioUrl;
+          await player.play();
+          UI.showToast(`Memutar sampel suara ${voiceName}...`, 'info');
+        } catch (err) {
+          UI.showToast(`Gagal memuat sampel suara: ${err.message}`, 'error');
+        } finally {
+          btn.disabled = false;
+          label.textContent = 'Tes Suara';
+        }
+      },
+
+      async generateSceneVoice(index, skipFullRerender = false) {
+        const proj = ProjectState.currentProject;
+        if (!proj) return;
+        const scene = proj.scenes[index];
+        if (scene.isGeneratingAudio) return;
+
+        scene.isGeneratingAudio = true;
+        if (skipFullRerender) {
+          UI.updateSingleSceneCard(index);
+        } else {
+          UI.renderProjectResult();
+        }
+
+        try {
+          const { audioUrl, voiceName, voiceStyle, voicePace } = await this.synthesizeSpeechToUrl(scene.narration);
+          scene.audioUrl = audioUrl;
+          scene.audioVoiceName = voiceName;
+          scene.audioStyle = voiceStyle;
+          scene.audioPace = voicePace;
+          UI.updateVoiceConsistencyStatus();
+          UI.showToast(`Voice-Over (${voiceName}) Scene ${scene.sceneNumber} siap!`, 'success');
+        } catch (err) {
+          UI.showToast(`Gagal TTS Scene ${scene.sceneNumber}: ${err.message}`, 'error');
+        } finally {
+          scene.isGeneratingAudio = false;
+          if (skipFullRerender) {
+            UI.updateSingleSceneCard(index);
+          } else {
+            UI.renderProjectResult();
+          }
+        }
+      },
+
+      async batchGenerateVoices(forceRegenerate = false) {
+        const proj = ProjectState.currentProject;
+        if (!proj) return UI.showToast('Generate naskah terlebih dahulu sebelum Batch Voice!', 'error');
+        if (ProjectState.isBatchRunning) return UI.showToast('Proses batch lain sedang berjalan...', 'info');
+
+        const pendingIndices = proj.scenes
+          .map((s, idx) => (forceRegenerate || !s.audioUrl || !this.isSceneVoiceConsistent(s) ? idx : -1))
+          .filter((idx) => idx !== -1);
+
+        if (pendingIndices.length === 0) {
+          return UI.showToast('Semua scene sudah memakai karakter suara yang konsisten.', 'info');
+        }
+
+        ProjectState.isBatchRunning = true;
+        ProjectState.batchCancelled = false;
+        const voiceName = ProjectState.getVoiceConfig().voiceName;
+        UI.updateBatchProgress(true, `Menyamakan Voice-Over (${voiceName})...`, 0, pendingIndices.length);
+
+        for (let step = 0; step < pendingIndices.length; step++) {
+          if (ProjectState.batchCancelled) break;
+          const idx = pendingIndices[step];
+          UI.updateBatchProgress(true, `Merekam VO Scene ${proj.scenes[idx].sceneNumber} (${voiceName})...`, step, pendingIndices.length);
+          await this.generateSceneVoice(idx, true);
+        }
+
+        const wasCancelled = ProjectState.batchCancelled;
+        ProjectState.isBatchRunning = false;
+        ProjectState.batchCancelled = false;
+        UI.updateBatchProgress(false);
+        UI.updateVoiceConsistencyStatus();
+        UI.showToast(wasCancelled ? 'Batch voice dihentikan.' : `Seluruh Voice-Over (${voiceName}) selesai disamakan!`, wasCancelled ? 'info' : 'success');
+      },
+
+      async stitchSceneWavs(scenes, sampleRate = 24000, pauseMs = 350) {
+        const pcmChunks = [];
+        let totalSamples = 0;
+        const pauseSamples = Math.floor((sampleRate * pauseMs) / 1000);
+
+        for (let i = 0; i < scenes.length; i++) {
+          const resp = await fetch(scenes[i].audioUrl);
+          const buf = await resp.arrayBuffer();
+          const pcm = new Int16Array(buf, 44);
+          pcmChunks.push(pcm);
+          totalSamples += pcm.length;
+
+          if (i < scenes.length - 1) {
+            const silence = new Int16Array(pauseSamples);
+            pcmChunks.push(silence);
+            totalSamples += pauseSamples;
+          }
+        }
+
+        const merged = new Int16Array(totalSamples);
+        let offset = 0;
+        for (const chunk of pcmChunks) {
+          merged.set(chunk, offset);
+          offset += chunk.length;
+        }
+        return URL.createObjectURL(this.pcmToWav(merged, sampleRate));
+      },
+
+      async generateFullVoiceOver() {
+        const proj = ProjectState.currentProject;
+        if (!proj) return;
+        const btn = document.getElementById('btn-tts-full');
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Memproses Audio...</span>`;
+        lucide.createIcons();
+
+        try {
+          const voiceCfg = ProjectState.getVoiceConfig();
+          const allScenesReadyAndConsistent =
+            proj.scenes.length > 0 &&
+            proj.scenes.every((s) => s.audioUrl && this.isSceneVoiceConsistent(s));
+
+          let finalAudioUrl = null;
+          const voiceName = voiceCfg.voiceName;
+
+          if (allScenesReadyAndConsistent) {
+            finalAudioUrl = await this.stitchSceneWavs(proj.scenes, 24000, 350);
+          } else {
+            const fullText = proj.scenes.map((s) => s.narration).join(' ');
+            const result = await this.synthesizeSpeechToUrl(fullText);
+            finalAudioUrl = result.audioUrl;
+          }
+
+          proj.fullAudioUrl = finalAudioUrl;
+
+          document.getElementById('full-audio-label').textContent = `Voice-Over Lengkap (${voiceName}) Siap Diputar`;
+          const dlLink = document.getElementById('full-audio-download');
+          if (dlLink) {
+            dlLink.href = finalAudioUrl;
+            dlLink.download = `${Utils.slugify(proj.mainTitle)}_FULL_VOICEOVER_${voiceName}.wav`;
+          }
+          document.getElementById('full-audio-container').classList.remove('hidden');
+          document.getElementById('full-audio-player').src = finalAudioUrl;
+
+          UI.showToast(`Voice-Over lengkap (${voiceName}) berhasil dibuat!`, 'success');
+        } catch (err) {
+          UI.showToast(`Gagal membuat Voice-Over lengkap: ${err.message}`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="volume-2" class="w-3.5 h-3.5"></i><span>Generate Voice-Over Full</span>`;
+          lucide.createIcons();
+        }
+      },
+
+      cancelBatch() {
+        if (ProjectState.isBatchRunning) {
+          ProjectState.batchCancelled = true;
+          UI.showToast('Menghentikan proses batch setelah item aktif selesai...', 'info');
+        }
+      },
+
+      async renderVisualMotionVideo(sceneIndex, visualIndex) {
+        const proj = ProjectState.currentProject;
+        const scene = proj?.scenes?.[sceneIndex];
+        const visual = scene?.visuals?.[visualIndex];
+        if (!visual) return;
+
+        if (!visual.imageUrl) {
+          return UI.showToast('Generate gambar visual ini terlebih dahulu sebelum merender klip video.', 'error');
+        }
+        if (visual.isRenderingVideo) return;
+
+        const motionId = visual.motionEffect && visual.motionEffect !== 'none' ? visual.motionEffect : 'zoom-in';
+        const preset = CONFIG.MOTION_PRESETS[motionId] || CONFIG.MOTION_PRESETS['zoom-in'];
+
+        if (typeof MediaRecorder === 'undefined') {
+          return UI.showToast('Browser Anda tidak mendukung perekaman video Canvas (MediaRecorder).', 'error');
+        }
+
+        visual.isRenderingVideo = true;
+        UI.updateSingleSceneCard(sceneIndex);
+        UI.showToast(`Merender klip "${preset.label}" untuk Scene ${scene.sceneNumber} • Visual ${visual.visualNumber}...`, 'info');
+
+        try {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = () => reject(new Error('Gagal memuat gambar untuk dirender.'));
+            img.src = visual.imageUrl;
+          });
+
+          const ratioMap = {
+            '16:9': { w: 1280, h: 720 },
+            '9:16': { w: 720, h: 1280 },
+            '1:1': { w: 960, h: 960 },
+            '4:5': { w: 864, h: 1080 }
+          };
+          const dims = ratioMap[proj.aspectRatio] || { w: 1280, h: 720 };
+
+          const canvas = document.createElement('canvas');
+          canvas.width = dims.w;
+          canvas.height = dims.h;
+          const ctx = canvas.getContext('2d');
+
+          const stream = canvas.captureStream(30);
+          const mimeCandidates = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+          const supportedMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+
+          const recorder = new MediaRecorder(stream, {
+            mimeType: supportedMime,
+            videoBitsPerSecond: 4500000
+          });
+
+          const chunks = [];
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+          };
+
+          const recordingDone = new Promise((resolve) => {
+            recorder.onstop = () => resolve(new Blob(chunks, { type: 'video/webm' }));
+          });
+
+          recorder.start();
+
+          const durationMs = 4000;
+          const startTime = performance.now();
+
+          const imgRatio = img.width / img.height;
+          const canvasRatio = canvas.width / canvas.height;
+          let drawW = canvas.width;
+          let drawH = canvas.height;
+          if (imgRatio > canvasRatio) {
+            drawH = canvas.height;
+            drawW = canvas.height * imgRatio;
+          } else {
+            drawW = canvas.width;
+            drawH = canvas.width / imgRatio;
+          }
+
+          await new Promise((resolveFrameLoop) => {
+            const drawFrame = (now) => {
+              const elapsed = now - startTime;
+              const rawT = Math.min(1, elapsed / durationMs);
+              const easedT = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+              const tf = preset.getTransform(easedT);
+
+              ctx.fillStyle = '#000000';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+              ctx.save();
+              ctx.translate(canvas.width / 2 + tf.tx * canvas.width, canvas.height / 2 + tf.ty * canvas.height);
+              if (tf.rot) ctx.rotate(tf.rot);
+              ctx.scale(tf.scale, tf.scale);
+              ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+              ctx.restore();
+
+              if (rawT < 1) {
+                requestAnimationFrame(drawFrame);
+              } else {
+                resolveFrameLoop();
+              }
+            };
+            requestAnimationFrame(drawFrame);
+          });
+
+          recorder.stop();
+          const videoBlob = await recordingDone;
+          const videoUrl = URL.createObjectURL(videoBlob);
+          visual.animatedVideoUrl = videoUrl;
+
+          const a = document.createElement('a');
+          a.href = videoUrl;
+          a.download = `${Utils.slugify(proj.mainTitle)}_Scene_${String(scene.sceneNumber).padStart(2, '0')}_Visual_${visual.visualNumber}_${motionId}.webm`;
+          a.click();
+
+          UI.showToast(`Klip Scene ${scene.sceneNumber} • Visual ${visual.visualNumber} berhasil diunduh!`, 'success');
+        } catch (err) {
+          console.error(err);
+          UI.showToast(`Gagal merender klip animasi: ${err.message}`, 'error');
+        } finally {
+          visual.isRenderingVideo = false;
+          UI.updateSingleSceneCard(sceneIndex);
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 6. CLIPBOARD, TXT & ZIP EXPORT ENGINE
+     * =========================================================================
+     */
+    const ExportEngine = {
+      copyToClipboard(text, successMsg) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          UI.showToast(successMsg, 'success');
+        } catch (err) {
+          UI.showToast('Gagal menyalin teks ke clipboard.', 'error');
+        }
+        document.body.removeChild(textarea);
+      },
+
+      copyVisualField(sceneIndex, visualIndex, field) {
+        const val = ProjectState.currentProject?.scenes?.[sceneIndex]?.visuals?.[visualIndex]?.[field];
+        if (val) this.copyToClipboard(val, 'Prompt visual berhasil disalin ke clipboard!');
+      },
+
+      copyAllScript() {
+        const proj = ProjectState.currentProject;
+        if (!proj) return UI.showToast('Belum ada naskah untuk disalin.', 'error');
+        const text = proj.scenes
+          .map((s) => `[SCENE ${s.sceneNumber} | ${s.timecode}]\n${s.narration}`)
+          .join('\n\n');
+        this.copyToClipboard(text, 'Seluruh naskah Voice-Over disalin!');
+      },
+
+      copyAllImagePrompts() {
+        const proj = ProjectState.currentProject;
+        if (!proj) return UI.showToast('Belum ada prompt gambar.', 'error');
+        const text = proj.scenes
+          .map((s) =>
+            s.visuals
+              .map((v) => `Scene ${s.sceneNumber} - Visual ${v.visualNumber} (${v.narrationCue}):\n${v.imagePrompt}`)
+              .join('\n\n')
+          )
+          .join('\n\n----------------------------------------\n\n');
+        this.copyToClipboard(text, 'Semua prompt gambar (3 visual/scene) disalin!');
+      },
+
+      copyAllVideoPrompts() {
+        const proj = ProjectState.currentProject;
+        if (!proj) return UI.showToast('Belum ada prompt video.', 'error');
+        const text = proj.scenes
+          .map((s) =>
+            s.visuals
+              .map((v) => `Scene ${s.sceneNumber} - Visual ${v.visualNumber} (Veo/Flow):\n${v.videoPromptVeo}`)
+              .join('\n\n')
+          )
+          .join('\n\n----------------------------------------\n\n');
+        this.copyToClipboard(text, 'Semua prompt video animasi (3 visual/scene) disalin!');
+      },
+
+      downloadPromptsTxt(type) {
+        const proj = ProjectState.currentProject;
+        if (!proj) return UI.showToast('Generate naskah terlebih dahulu.', 'error');
+
+        let content = `PROYEK: ${proj.mainTitle}\nSTYLE: ${proj.visualStyle} | RASIO: ${proj.aspectRatio} | FORMAT: 3 VISUAL / SCENE\n========================================\n\n`;
+        proj.scenes.forEach((s) => {
+          content += `=== SCENE ${s.sceneNumber} (${s.timecode}) — ${s.sceneTitle} ===\n`;
+          s.visuals.forEach((v) => {
+            if (type === 'image') {
+              content += `[Visual ${v.visualNumber}/3 | Cue: "${v.narrationCue}"]\n${v.imagePrompt}\n\n`;
+            } else {
+              content += `[Visual ${v.visualNumber}/3 | Cue: "${v.narrationCue}"]\n${v.videoPromptVeo}\n\n`;
+            }
+          });
+        });
+
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${Utils.slugify(proj.mainTitle)}_${type === 'image' ? 'IMAGE_PROMPTS_3X' : 'VIDEO_PROMPTS_3X'}.txt`;
+        a.click();
+      },
+
+      async exportFullProjectZip() {
+        const proj = ProjectState.currentProject;
+        if (!proj) return UI.showToast('Belum ada proyek untuk diekspor.', 'error');
+
+        UI.showToast('Menyusun paket produksi ZIP (3 visual/scene)...', 'info');
+        const zip = new JSZip();
+        const folderName = Utils.slugify(proj.mainTitle || 'AI_STORY_PROJECT');
+        const root = zip.folder(folderName);
+
+        // 1. SCRIPT
+        const fullScript = proj.scenes.map((s) => `[SCENE ${s.sceneNumber} | ${s.timecode}]\n${s.narration}`).join('\n\n');
+        root.folder('SCRIPT').file('full_script.txt', `${proj.mainTitle}\n\n${fullScript}`);
+
+        // 2. SCENES JSON
+        root.folder('SCENES').file(
+          'scenes_timeline.json',
+          JSON.stringify(
+            proj.scenes.map(({ audioUrl, visuals, ...rest }) => ({
+              ...rest,
+              visuals: visuals.map(({ imageUrl, animatedVideoUrl, ...vRest }) => vRest)
+            })),
+            null,
+            2
+          )
+        );
+
+        // 3. PROMPTS (3 visuals per scene)
+        const imgPrompts = proj.scenes
+          .map((s) =>
+            s.visuals
+              .map((v) => `Scene ${s.sceneNumber} - Visual ${v.visualNumber} [Cue: ${v.narrationCue}]:\n${v.imagePrompt}`)
+              .join('\n\n')
+          )
+          .join('\n\n----------------------------------------\n\n');
+        const vidPrompts = proj.scenes
+          .map((s) =>
+            s.visuals
+              .map((v) => `Scene ${s.sceneNumber} - Visual ${v.visualNumber} [Cue: ${v.narrationCue}]:\n${v.videoPromptVeo}`)
+              .join('\n\n')
+          )
+          .join('\n\n----------------------------------------\n\n');
+        root.folder('IMAGE_PROMPTS').file('image_prompts_urut.txt', imgPrompts);
+        root.folder('VIDEO_PROMPTS').file('veo_flow_prompts_urut.txt', vidPrompts);
+
+        // 4. CHARACTER & VOICE BIBLE
+        const voiceCfg = ProjectState.getVoiceConfig();
+        const bibleContent = `=== CHARACTER & VISUAL BIBLE ===\n${proj.characterBible}\n\n=== VOICE-OVER CONSISTENCY LOCK ===\nVoice Character: ${voiceCfg.voiceName}\nStyle: ${voiceCfg.voiceStyle}\nPace: ${voiceCfg.voicePace}\nAcoustic Anchor: ${voiceCfg.voiceAnchor}`;
+        root.folder('CHARACTERS').file('production_bible.txt', bibleContent);
+
+        // 5. IMAGES (3 visuals per scene)
+        const imgFolder = root.folder('IMAGES');
+        proj.scenes.forEach((s) => {
+          s.visuals.forEach((v) => {
+            if (v.imageUrl && v.imageUrl.startsWith('data:image')) {
+              const base64Data = v.imageUrl.split(',')[1];
+              imgFolder.file(
+                `scene_${String(s.sceneNumber).padStart(2, '0')}_visual_${String(v.visualNumber).padStart(2, '0')}.png`,
+                base64Data,
+                { base64: true }
+              );
+            }
+          });
+        });
+
+        // 6. VOICE OVER
+        const voFolder = root.folder('VOICE_OVER');
+        if (proj.fullAudioUrl) {
+          try {
+            const fullBlob = await fetch(proj.fullAudioUrl).then((r) => r.blob());
+            voFolder.file('00_full_narration_voiceover.wav', fullBlob);
+          } catch (e) {}
+        }
+        for (const s of proj.scenes) {
+          if (s.audioUrl) {
+            try {
+              const sceneBlob = await fetch(s.audioUrl).then((r) => r.blob());
+              voFolder.file(`scene_${String(s.sceneNumber).padStart(2, '0')}_${s.audioVoiceName || 'voice'}.wav`, sceneBlob);
+            } catch (e) {}
+          }
+        }
+
+        // 7. ANIMATED VIDEO CLIPS
+        const hasRenderedClips = proj.scenes.some((s) => s.visuals.some((v) => v.animatedVideoUrl));
+        if (hasRenderedClips) {
+          const clipFolder = root.folder('ANIMATED_CLIPS');
+          for (const s of proj.scenes) {
+            for (const v of s.visuals) {
+              if (v.animatedVideoUrl) {
+                try {
+                  const clipBlob = await fetch(v.animatedVideoUrl).then((r) => r.blob());
+                  clipFolder.file(
+                    `scene_${String(s.sceneNumber).padStart(2, '0')}_visual_${String(v.visualNumber).padStart(2, '0')}_${v.motionEffect || 'motion'}.webm`,
+                    clipBlob
+                  );
+                } catch (e) {}
+              }
+            }
+          }
+        }
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${folderName}_PRODUCTION_PACK.zip`;
+        a.click();
+        UI.showToast('Paket ZIP produksi lengkap berhasil diunduh!', 'success');
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 7. TELEPROMPTER ENGINE
+     * =========================================================================
+     */
+    const PrompterEngine = {
+      intervalId: null,
+      fontSize: 32,
+
+      open() {
+        const proj = ProjectState.currentProject;
+        if (!proj) return UI.showToast('Generate naskah terlebih dahulu untuk membuka Teleprompter.', 'error');
+
+        const container = document.getElementById('prompter-text');
+        container.innerHTML = proj.scenes
+          .map(
+            (s) => `
+            <div>
+              <div class="text-xs font-mono uppercase tracking-widest text-indigo-400 mb-2">SCENE ${s.sceneNumber} • ${Utils.escapeHtml(s.timecode)}</div>
+              <p>${Utils.escapeHtml(s.narration)}</p>
+            </div>`
+          )
+          .join('');
+
+        document.getElementById('prompter-scroll-area').scrollTop = 0;
+        document.getElementById('prompter-modal').classList.remove('hidden');
+      },
+
+      toggleScroll() {
+        const btn = document.getElementById('prompter-play-btn');
+        const area = document.getElementById('prompter-scroll-area');
+
+        if (this.intervalId) {
+          clearInterval(this.intervalId);
+          this.intervalId = null;
+          btn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5"></i><span>Lanjut Scroll</span>`;
+          lucide.createIcons();
+        } else {
+          this.intervalId = setInterval(() => {
+            const speed = Number(document.getElementById('prompter-speed').value);
+            area.scrollTop += speed * 0.6;
+          }, 25);
+          btn.innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5"></i><span>Jeda</span>`;
+          lucide.createIcons();
+        }
+      },
+
+      adjustFont(delta) {
+        this.fontSize = Math.min(72, Math.max(18, this.fontSize + delta));
+        document.getElementById('prompter-text').style.fontSize = `${this.fontSize}px`;
+      },
+
+      close() {
+        if (this.intervalId) {
+          clearInterval(this.intervalId);
+          this.intervalId = null;
+        }
+        UI.closeModal('prompter-modal');
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 8. LOCAL STORAGE PROJECT MANAGER
+     * =========================================================================
+     */
+    const StorageManager = {
+      getAll() {
+        try {
+          return JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY) || '[]');
+        } catch (e) {
+          return [];
+        }
+      },
+
+      saveCurrentProject() {
+        const proj = ProjectState.currentProject;
+        if (!proj) return UI.showToast('Belum ada proyek aktif untuk disimpan.', 'error');
+
+        try {
+          const existing = this.getAll();
+          const lightweight = {
+            ...proj,
+            fullAudioUrl: null,
+            scenes: proj.scenes.map((s) => ({
+              ...s,
+              imageUrl: null,
+              audioUrl: null,
+              audioVoiceName: null,
+              audioStyle: null,
+              audioPace: null,
+              visuals: (s.visuals || []).map((v) => ({
+                ...v,
+                imageUrl: null,
+                isGeneratingImage: false,
+                isPlayingMotion: false,
+                isRenderingVideo: false,
+                animatedVideoUrl: null
+              }))
+            }))
+          };
+          const filtered = existing.filter((p) => p.id !== proj.id);
+          filtered.unshift(lightweight);
+          localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(filtered.slice(0, 20)));
+          UI.updateSavedCountBadge();
+          UI.showToast('Proyek naskah, 3 visual/scene & pengaturan suara berhasil disimpan!', 'success');
+        } catch (err) {
+          UI.showToast('Gagal menyimpan proyek ke penyimpanan lokal.', 'error');
+        }
+      },
+
+      loadProject(id) {
+        const found = this.getAll().find((p) => p.id === id);
+        if (!found) return;
+
+        found.scenes = (found.scenes || []).map((sc, idx) =>
+          ProjectState.normalizeScene(sc, idx, found.characterBible || '', found.visualStyle || '')
+        );
+
+        ProjectState.currentProject = found;
+        const savedMode = found.inputMode || 'idea';
+        UI.setInputMode(savedMode);
+
+        if (savedMode === 'manual') {
+          document.getElementById('manual-script-input').value = found.manualScript || found.scenes.map((s) => s.narration).join('\n\n');
+          document.getElementById('manual-title-input').value = found.mainTitle || '';
+          UI.updateManualScriptStats();
+        } else {
+          document.getElementById('topic-input').value = found.topic || '';
+          UI.setDuration(found.durationMin || 1);
+          document.getElementById('persona-select').value = found.persona;
+          document.getElementById('tone-select').value = found.tone;
+        }
+
+        document.getElementById('visual-style').value = found.visualStyle;
+        document.getElementById('aspect-ratio').value = found.aspectRatio;
+        document.getElementById('platform-select').value = found.platform;
+
+        UI.renderProjectResult();
+        UI.closeModal('projects-modal');
+        UI.showToast('Proyek berhasil dimuat!', 'success');
+      },
+
+      deleteProject(id) {
+        const filtered = this.getAll().filter((p) => p.id !== id);
+        localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(filtered));
+        UI.updateSavedCountBadge();
+        UI.openProjectsModal();
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 9. UI CONTROLLER & COMPONENT RENDERER
+     * =========================================================================
+     */
+    const UI = {
+      activeMobileTab: 'brief',
+
+      switchMobileTab(tab) {
+        this.activeMobileTab = tab === 'studio' ? 'studio' : 'brief';
+        const briefPane = document.getElementById('pane-brief');
+        const studioPane = document.getElementById('pane-studio');
+        const navBrief = document.getElementById('mobile-nav-brief');
+        const navStudio = document.getElementById('mobile-nav-studio');
+
+        if (!briefPane || !studioPane || !navBrief || !navStudio) return;
+
+        if (this.activeMobileTab === 'studio') {
+          briefPane.classList.add('hidden', 'lg:block');
+          studioPane.classList.remove('hidden');
+
+          navStudio.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/25';
+          navBrief.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-studio-surface border border-slate-800 text-slate-300';
+        } else {
+          studioPane.classList.add('hidden', 'lg:block');
+          briefPane.classList.remove('hidden');
+
+          navBrief.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/25';
+          navStudio.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-studio-surface border border-slate-800 text-slate-300';
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      setInputMode(mode) {
+        ProjectState.inputMode = mode === 'manual' ? 'manual' : 'idea';
+        const isManual = ProjectState.inputMode === 'manual';
+
+        const tabIdea = document.getElementById('tab-mode-idea');
+        const tabManual = document.getElementById('tab-mode-manual');
+        const ideaFields = document.getElementById('idea-mode-fields');
+        const ideaToneFields = document.getElementById('idea-tone-fields');
+        const manualFields = document.getElementById('manual-mode-fields');
+        const sampleBtn = document.getElementById('btn-sample-fill');
+        const generateLabel = document.getElementById('btn-generate-label');
+
+        if (isManual) {
+          tabManual.className = 'py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition bg-indigo-600 text-white shadow-sm';
+          tabIdea.className = 'py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-400 hover:text-slate-200';
+          ideaFields.classList.add('hidden');
+          ideaToneFields.classList.add('hidden');
+          manualFields.classList.remove('hidden');
+          if (sampleBtn) sampleBtn.textContent = 'Contoh Naskah';
+          if (generateLabel) generateLabel.textContent = 'Bagi Naskah Jadi Scene & Visual!';
+        } else {
+          tabIdea.className = 'py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition bg-indigo-600 text-white shadow-sm';
+          tabManual.className = 'py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-400 hover:text-slate-200';
+          ideaFields.classList.remove('hidden');
+          ideaToneFields.classList.remove('hidden');
+          manualFields.classList.add('hidden');
+          if (sampleBtn) sampleBtn.textContent = 'Ide Contoh';
+          if (generateLabel) generateLabel.textContent = 'Bikin Naskah & Visual Segmen!';
+        }
+      },
+
+      updateManualScriptStats() {
+        const text = document.getElementById('manual-script-input')?.value?.trim() || '';
+        const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+        const totalSeconds = Math.round((words / 145) * 60);
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+
+        const wordEl = document.getElementById('manual-word-count');
+        const durEl = document.getElementById('manual-est-duration');
+        if (wordEl) wordEl.textContent = `${words.toLocaleString('id-ID')} Kata`;
+        if (durEl) durEl.textContent = `Estimasi Durasi: ~${mins}m ${secs}s`;
+      },
+
+      setDuration(minutes) {
+        ProjectState.durationMinutes = minutes;
+        document.getElementById('duration-slider').value = minutes;
+        const estWords = minutes * 150;
+        document.getElementById('duration-badge').textContent = `${minutes} Menit (~${estWords.toLocaleString('id-ID')} Kata)`;
+
+        document.querySelectorAll('.dur-btn').forEach((btn) => {
+          const btnMin = Number(btn.getAttribute('data-min'));
+          if (btnMin === minutes) {
+            btn.className = 'dur-btn py-1.5 rounded-lg text-[11px] font-semibold border transition bg-indigo-600/25 border-indigo-500 text-indigo-200';
+          } else {
+            btn.className = 'dur-btn py-1.5 rounded-lg text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200';
+          }
+        });
+      },
+
+      syncPlatformRatio(platform) {
+        const ratioSelect = document.getElementById('aspect-ratio');
+        if (platform.includes('Shorts') || platform.includes('TikTok') || platform.includes('Reels')) {
+          ratioSelect.value = '9:16';
+        } else {
+          ratioSelect.value = '16:9';
+        }
+      },
+
+      fillSampleIdea() {
+        if (ProjectState.inputMode === 'manual') {
+          const scriptInput = document.getElementById('manual-script-input');
+          scriptInput.value = CONFIG.SAMPLE_MANUAL_SCRIPT;
+          this.updateManualScriptStats();
+          scriptInput.focus();
+          this.showToast('Contoh naskah dimasukkan! Klik "Bagi Naskah Jadi Scene & Visual" untuk memproses.', 'info');
+          return;
+        }
+        const randomIdea = CONFIG.SAMPLE_IDEAS[Math.floor(Math.random() * CONFIG.SAMPLE_IDEAS.length)];
+        const input = document.getElementById('topic-input');
+        input.value = randomIdea;
+        input.focus();
+        this.showToast('Contoh ide dimasukkan! Silakan sesuaikan atau langsung generate.', 'info');
+      },
+
+      setGeneratingScriptState(isLoading) {
+        const btnMain = document.getElementById('btn-generate-main');
+        const label = document.getElementById('btn-generate-label');
+        const isManual = ProjectState.inputMode === 'manual';
+        btnMain.disabled = isLoading;
+
+        if (isLoading) {
+          label.textContent = isManual
+            ? 'AI Sedang Membagi Naskah per Scene...'
+            : 'Sedang Meracik Naskah & Visual...';
+          if (window.innerWidth < 1024) {
+            this.switchMobileTab('studio');
+          }
+          document.getElementById('empty-state').classList.add('hidden');
+          document.getElementById('result-content').classList.add('hidden');
+          document.getElementById('loading-state').classList.remove('hidden');
+        } else {
+          label.textContent = isManual
+            ? 'Bagi Naskah Jadi Scene & Visual!'
+            : 'Bikin Naskah & Visual Segmen!';
+          document.getElementById('loading-state').classList.add('hidden');
+        }
+      },
+
+      updateBatchProgress(isVisible, statusText = '', current = 0, total = 0) {
+        const bar = document.getElementById('batch-progress-bar');
+        if (!isVisible) {
+          bar.classList.add('hidden');
+          return;
+        }
+        bar.classList.remove('hidden');
+        document.getElementById('batch-status-text').textContent = statusText;
+        document.getElementById('batch-count-text').textContent = `${current}/${total}`;
+        const pct = total > 0 ? Math.round((current / total) * 100) : 0;
+        document.getElementById('batch-progress-fill').style.width = `${pct}%`;
+      },
+
+      updateApiKeyBadge() {
+        const customKey = ApiClient.getEffectiveKey();
+        const btn = document.getElementById('api-key-btn');
+        const label = document.getElementById('api-key-status-label');
+        const icon = document.getElementById('api-lock-icon');
+
+        if (customKey) {
+          btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition';
+          label.textContent = 'Key Aktif';
+          icon.setAttribute('data-lucide', 'unlock');
+        } else {
+          btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-rose-950/35 hover:bg-rose-900/45 border border-rose-500/30 text-rose-300 text-xs font-semibold transition';
+          label.textContent = 'API';
+          icon.setAttribute('data-lucide', 'lock');
+        }
+        lucide.createIcons();
+      },
+
+      updateSavedCountBadge() {
+        const badge = document.getElementById('saved-count-badge');
+        if (badge) {
+          badge.textContent = StorageManager.getAll().length;
+        }
+      },
+
+      updateVoiceConsistencyStatus() {
+        const proj = ProjectState.currentProject;
+        const cfg = ProjectState.getVoiceConfig();
+
+        const lockNameEl = document.getElementById('voice-lock-name');
+        if (lockNameEl) lockNameEl.textContent = `Terkunci: ${cfg.voiceName}`;
+
+        const banner = document.getElementById('voice-mismatch-banner');
+        const bannerText = document.getElementById('voice-mismatch-text');
+        if (!proj || !banner) return;
+
+        const mismatchedCount = proj.scenes.filter(
+          (s) => s.audioUrl && !MediaEngine.isSceneVoiceConsistent(s)
+        ).length;
+
+        if (mismatchedCount > 0) {
+          banner.classList.remove('hidden');
+          bannerText.textContent = `${mismatchedCount} scene memakai karakter/gaya suara berbeda dari "${cfg.voiceName}".`;
+        } else {
+          banner.classList.add('hidden');
+        }
+      },
+
+      openApiModal() {
+        document.getElementById('custom-api-key-input').value = ApiClient.getEffectiveKey();
+        document.getElementById('api-modal').classList.remove('hidden');
+      },
+
+      openProjectsModal() {
+        const listEl = document.getElementById('saved-projects-list');
+        const existing = StorageManager.getAll();
+
+        if (existing.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada proyek yang tersimpan di browser ini.</p>`;
+        } else {
+          listEl.innerHTML = existing
+            .map(
+              (p) => `
+              <div class="p-3 rounded-xl bg-studio-input border border-slate-800 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-white truncate">${Utils.escapeHtml(p.mainTitle)}</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">${p.scenes.length} Scene • ${p.durationMin} Menit • ${Utils.escapeHtml(p.platform)}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="StorageManager.loadProject('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Buka</button>
+                  <button type="button" onclick="StorageManager.deleteProject('${p.id}')" class="p-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 transition" title="Hapus Proyek">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>`
+            )
+            .join('');
+        }
+        lucide.createIcons();
+        document.getElementById('projects-modal').classList.remove('hidden');
+      },
+
+      openLightbox(imageUrl, caption, motionId = 'none') {
+        const imgEl = document.getElementById('lightbox-img');
+        const badgeEl = document.getElementById('lightbox-motion-badge');
+        const btnLabel = document.getElementById('lightbox-motion-btn-label');
+
+        imgEl.src = imageUrl;
+        imgEl.className = 'max-h-[78vh] w-auto object-contain transition-transform';
+        document.getElementById('lightbox-caption').textContent = caption;
+
+        const effectiveMotion = motionId && motionId !== 'none' ? motionId : 'zoom-in';
+        const preset = CONFIG.MOTION_PRESETS[effectiveMotion];
+        imgEl.dataset.motionClass = preset.cssClass;
+        imgEl.dataset.isPlaying = motionId && motionId !== 'none' ? 'true' : 'false';
+
+        if (motionId && motionId !== 'none') {
+          badgeEl.textContent = `🎬 ${preset.label}`;
+          badgeEl.classList.remove('hidden');
+          imgEl.classList.add(preset.cssClass);
+          btnLabel.textContent = 'Hentikan Animasi';
+        } else {
+          badgeEl.classList.add('hidden');
+          btnLabel.textContent = 'Putar Animasi';
+        }
+
+        document.getElementById('lightbox-modal').classList.remove('hidden');
+      },
+
+      toggleLightboxMotion() {
+        const imgEl = document.getElementById('lightbox-img');
+        const btnLabel = document.getElementById('lightbox-motion-btn-label');
+        const motionClass = imgEl.dataset.motionClass || 'anim-zoom-in';
+        const isPlaying = imgEl.dataset.isPlaying === 'true';
+
+        if (isPlaying) {
+          imgEl.classList.remove(motionClass);
+          imgEl.dataset.isPlaying = 'false';
+          btnLabel.textContent = 'Putar Animasi';
+        } else {
+          imgEl.classList.add(motionClass);
+          imgEl.dataset.isPlaying = 'true';
+          btnLabel.textContent = 'Hentikan Animasi';
+        }
+      },
+
+      closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      },
+
+      showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+          success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+          error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+          info: 'bg-slate-900/95 border-indigo-500/50 text-slate-200'
+        };
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
+        toast.innerHTML = `<span>${Utils.escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      },
+
+      buildSceneCardHtml(scene, index, totalScenes, aspectRatio) {
+        const isVertical = aspectRatio === '9:16' || aspectRatio === '4:5';
+        const previewAspectClass = isVertical ? 'aspect-[9/16] max-h-[240px] w-auto' : 'aspect-video w-full';
+        const isVoiceMatched = MediaEngine.isSceneVoiceConsistent(scene);
+        const visuals = scene.visuals || ProjectState.createDefaultVisuals(scene, index);
+        const beatLabels = ['Awal Narasi', 'Inti Narasi', 'Akhir Narasi'];
+
+        const visualsGridHtml = visuals
+          .map((visual, vIdx) => {
+            const currentMotionId = visual.motionEffect || 'zoom-in';
+            const currentPreset = CONFIG.MOTION_PRESETS[currentMotionId] || CONFIG.MOTION_PRESETS['zoom-in'];
+            const activeAnimClass = visual.isPlayingMotion && currentPreset.cssClass ? currentPreset.cssClass : '';
+
+            const motionOptionsHtml = Object.values(CONFIG.MOTION_PRESETS)
+              .map(
+                (m) =>
+                  `<option value="${m.id}" ${m.id === currentMotionId ? 'selected' : ''}>${Utils.escapeHtml(m.label)}</option>`
+              )
+              .join('');
+
+            return `
+              <div class="bg-studio-surface border border-slate-800/90 rounded-xl p-3 flex flex-col justify-between space-y-2.5">
+                <!-- Visual Sub-Header -->
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded-md bg-purple-600/25 border border-purple-500/40 text-purple-200 text-[10px] font-extrabold">
+                        VISUAL ${visual.visualNumber}/3
+                      </span>
+                      <span class="text-[10px] font-semibold text-slate-400">${beatLabels[vIdx] || 'Shot'}</span>
+                    </div>
+                    <span class="text-[10px] text-slate-400 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 truncate max-w-[125px]" title="${Utils.escapeHtml(visual.cameraDirection)}">
+                      🎥 ${Utils.escapeHtml(visual.cameraDirection)}
+                    </span>
+                  </div>
+
+                  <!-- Narration Cue Box -->
+                  <div class="p-2 rounded-lg bg-amber-950/15 border border-amber-500/25 space-y-1">
+                    <label class="block text-[9px] font-bold uppercase tracking-wider text-amber-300/90">
+                      🎯 Cue Narasi Visual ${visual.visualNumber}
+                    </label>
+                    <textarea
+                      rows="2"
+                      onchange="ProjectState.updateVisualField(${index}, ${vIdx}, 'narrationCue', this.value)"
+                      class="w-full bg-transparent text-[11px] text-amber-100/90 leading-snug outline-none resize-none"
+                    >${Utils.escapeHtml(visual.narrationCue)}</textarea>
+                  </div>
+
+                  <!-- Image Preview Frame -->
+                  <div class="flex items-center justify-center bg-studio-input rounded-lg border border-slate-800/80 overflow-hidden relative min-h-[155px] group">
+                    ${
+                      visual.isGeneratingImage
+                        ? `<div class="py-8 text-center space-y-1.5">
+                             <i data-lucide="loader-2" class="w-6 h-6 text-purple-400 animate-spin mx-auto"></i>
+                             <p class="text-[11px] text-slate-400">Merender Visual ${visual.visualNumber}...</p>
+                           </div>`
+                        : visual.imageUrl
+                        ? `<img
+                             src="${visual.imageUrl}"
+                             alt="Scene ${scene.sceneNumber} Visual ${visual.visualNumber}"
+                             onclick="UI.openLightbox('${visual.imageUrl}', 'Scene ${scene.sceneNumber} • Visual ${visual.visualNumber}/3 — ${Utils.escapeHtml(visual.narrationCue)}', '${currentMotionId}')"
+                             class="${previewAspectClass} ${activeAnimClass} object-cover rounded-lg cursor-zoom-in transition-transform"
+                           />
+                           ${
+                             visual.isPlayingMotion && currentMotionId !== 'none'
+                               ? `<span class="absolute top-1.5 left-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-sm border border-purple-500/40 text-purple-200 text-[9px] font-semibold pointer-events-none">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-purple-400 animate-ping"></span>
+                                    ${Utils.escapeHtml(currentPreset.label)}
+                                  </span>`
+                               : ''
+                           }
+                           <div class="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+                             <button
+                               type="button"
+                               onclick="ProjectState.toggleVisualMotionPreview(${index}, ${vIdx})"
+                               class="p-1 rounded-md bg-black/75 hover:bg-black text-purple-300 transition"
+                               title="${visual.isPlayingMotion ? 'Jeda Animasi' : 'Putar Animasi'}"
+                             >
+                               <i data-lucide="${visual.isPlayingMotion ? 'pause' : 'play'}" class="w-3 h-3"></i>
+                             </button>
+                             <button
+                               type="button"
+                               onclick="UI.openLightbox('${visual.imageUrl}', 'Scene ${scene.sceneNumber} • Visual ${visual.visualNumber}/3', '${currentMotionId}')"
+                               class="p-1 rounded-md bg-black/75 hover:bg-black text-white transition"
+                               title="Perbesar Visual"
+                             >
+                               <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                             </button>
+                           </div>`
+                        : `<div class="py-8 px-3 text-center space-y-1">
+                             <i data-lucide="image" class="w-6 h-6 text-slate-600 mx-auto"></i>
+                             <p class="text-[11px] text-slate-500">Visual ${visual.visualNumber} belum digenerate</p>
+                           </div>`
+                    }
+                  </div>
+
+                  <!-- Motion / Animation Controls per Visual -->
+                  <div class="p-2 rounded-lg bg-studio-input/90 border border-slate-800/90 space-y-1.5">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-[9px] font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1">
+                        <i data-lucide="move" class="w-2.5 h-2.5 text-purple-400"></i>
+                        Animasi Visual
+                      </span>
+                      <button
+                        type="button"
+                        onclick="ProjectState.setVisualMotion(${index}, ${vIdx}, '${currentMotionId}', true)"
+                        class="text-[9px] text-emerald-400 hover:text-emerald-300 font-semibold transition"
+                        title="Sisipkan efek gerak kamera ini ke Prompt Veo"
+                      >
+                        +Veo
+                      </button>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <select
+                        onchange="ProjectState.setVisualMotion(${index}, ${vIdx}, this.value, false)"
+                        class="flex-1 min-w-0 rounded-md bg-studio-surface border border-slate-700/80 focus:border-purple-500 px-1.5 py-1 text-[10px] text-slate-100 outline-none"
+                      >
+                        ${motionOptionsHtml}
+                      </select>
+                      <button
+                        type="button"
+                        onclick="ProjectState.toggleVisualMotionPreview(${index}, ${vIdx})"
+                        ${!visual.imageUrl ? 'disabled' : ''}
+                        class="p-1 rounded-md bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-purple-200 disabled:opacity-40 transition"
+                        title="Play/Pause Preview Animasi"
+                      >
+                        <i data-lucide="${visual.isPlayingMotion ? 'pause' : 'play'}" class="w-3 h-3"></i>
+                      </button>
+                      <button
+                        type="button"
+                        onclick="MediaEngine.renderVisualMotionVideo(${index}, ${vIdx})"
+                        ${!visual.imageUrl || visual.isRenderingVideo ? 'disabled' : ''}
+                        class="px-2 py-1 rounded-md bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-200 text-[10px] font-semibold flex items-center gap-1 disabled:opacity-40 transition shrink-0"
+                        title="Render & Unduh Klip Video (.WEBM)"
+                      >
+                        <i data-lucide="${visual.isRenderingVideo ? 'loader-2' : 'clapperboard'}" class="w-3 h-3 ${visual.isRenderingVideo ? 'animate-spin' : ''}"></i>
+                        <span>${visual.isRenderingVideo ? '...' : 'Klip'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Editable Image & Veo Prompts per Visual -->
+                  <div class="space-y-2">
+                    <div>
+                      <div class="flex items-center justify-between mb-0.5">
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-purple-400">🖼️ Prompt Gambar</span>
+                        <button type="button" onclick="ExportEngine.copyVisualField(${index}, ${vIdx}, 'imagePrompt')" class="text-[9px] text-slate-400 hover:text-white flex items-center gap-0.5">
+                          <i data-lucide="copy" class="w-2.5 h-2.5"></i> Salin
+                        </button>
+                      </div>
+                      <textarea
+                        rows="2"
+                        onchange="ProjectState.updateVisualField(${index}, ${vIdx}, 'imagePrompt', this.value)"
+                        class="w-full rounded-lg bg-studio-input border border-slate-800 focus:border-purple-500/50 p-2 text-[11px] text-slate-300 leading-snug outline-none"
+                      >${Utils.escapeHtml(visual.imagePrompt)}</textarea>
+                    </div>
+
+                    <div>
+                      <div class="flex items-center justify-between mb-0.5">
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-emerald-400">🎬 Prompt Veo / Flow</span>
+                        <button type="button" onclick="ExportEngine.copyVisualField(${index}, ${vIdx}, 'videoPromptVeo')" class="text-[9px] text-slate-400 hover:text-white flex items-center gap-0.5">
+                          <i data-lucide="copy" class="w-2.5 h-2.5"></i> Salin
+                        </button>
+                      </div>
+                      <textarea
+                        rows="2"
+                        onchange="ProjectState.updateVisualField(${index}, ${vIdx}, 'videoPromptVeo', this.value)"
+                        class="w-full rounded-lg bg-studio-input border border-slate-800 focus:border-emerald-500/50 p-2 text-[11px] text-slate-300 leading-snug outline-none"
+                      >${Utils.escapeHtml(visual.videoPromptVeo)}</textarea>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bottom Generate & Download Action -->
+                <div class="flex items-center gap-1.5 pt-1">
+                  <button
+                    type="button"
+                    onclick="MediaEngine.generateSceneVisualImage(${index}, ${vIdx}, true)"
+                    ${visual.isGeneratingImage ? 'disabled' : ''}
+                    class="flex-1 py-1.5 px-2.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-[11px] font-semibold flex items-center justify-center gap-1 transition disabled:opacity-50"
+                  >
+                    <i data-lucide="sparkles" class="w-3 h-3"></i>
+                    <span>${visual.imageUrl ? `Regenerate V${visual.visualNumber}` : `Generate Visual ${visual.visualNumber}`}</span>
+                  </button>
+                  ${
+                    visual.imageUrl
+                      ? `<a href="${visual.imageUrl}" download="Scene_${scene.sceneNumber}_Visual_${visual.visualNumber}.png" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Unduh Gambar (.PNG)">
+                           <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                         </a>`
+                      : ''
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        return `
+          <!-- Scene Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+            <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 text-xs font-extrabold shrink-0">
+                SCENE ${scene.sceneNumber}
+              </span>
+              <input
+                type="text"
+                value="${Utils.escapeHtml(scene.timecode)}"
+                onchange="ProjectState.updateSceneField(${index}, 'timecode', this.value)"
+                class="w-28 px-2 py-0.5 rounded bg-slate-900 border border-slate-800 focus:border-indigo-500 text-slate-300 font-mono text-[11px] outline-none"
+                title="Edit Timecode"
+              />
+              <input
+                type="text"
+                value="${Utils.escapeHtml(scene.sceneTitle)}"
+                onchange="ProjectState.updateSceneField(${index}, 'sceneTitle', this.value)"
+                class="min-w-[140px] flex-1 bg-transparent text-xs sm:text-sm font-bold text-white border-b border-transparent focus:border-indigo-500 outline-none"
+                title="Edit Judul Scene"
+              />
+            </div>
+
+            <!-- Scene Reorder & Editorial Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-1 shrink-0">
+              <button
+                type="button"
+                onclick="ProjectState.moveScene(${index}, -1)"
+                ${index === 0 ? 'disabled' : ''}
+                class="p-2 sm:p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 disabled:opacity-30 text-slate-300 transition"
+                title="Geser Scene ke Atas"
+              >
+                <i data-lucide="arrow-up" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+              </button>
+              <button
+                type="button"
+                onclick="ProjectState.moveScene(${index}, 1)"
+                ${index === totalScenes - 1 ? 'disabled' : ''}
+                class="p-2 sm:p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 disabled:opacity-30 text-slate-300 transition"
+                title="Geser Scene ke Bawah"
+              >
+                <i data-lucide="arrow-down" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+              </button>
+              <button
+                type="button"
+                onclick="ProjectState.splitScene(${index})"
+                class="p-2 sm:p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition"
+                title="Pecah Scene (Split)"
+              >
+                <i data-lucide="scissors" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+              </button>
+              <button
+                type="button"
+                onclick="ProjectState.deleteScene(${index})"
+                class="p-2 sm:p-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 transition"
+                title="Hapus Scene"
+              >
+                <i data-lucide="trash-2" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Scene Master Narration & Voice-Over -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                🎙️ Naskah Voice-Over Scene ${scene.sceneNumber}
+              </label>
+              <button
+                type="button"
+                onclick="MediaEngine.generateSceneVoice(${index}, true)"
+                ${scene.isGeneratingAudio ? 'disabled' : ''}
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-0 sm:py-0 rounded-lg bg-blue-500/15 sm:bg-transparent text-xs sm:text-[11px] font-semibold text-blue-400 hover:text-blue-300 disabled:opacity-50 transition"
+              >
+                <i data-lucide="volume-2" class="w-3.5 h-3.5 sm:w-3 sm:h-3"></i>
+                <span>${scene.isGeneratingAudio ? 'Merekam VO...' : 'Generate VO'}</span>
+              </button>
+            </div>
+            <textarea
+              rows="3"
+              onchange="ProjectState.updateSceneField(${index}, 'narration', this.value)"
+              class="w-full rounded-xl bg-studio-surface border border-slate-800 focus:border-amber-500/50 p-3 text-sm text-slate-100 leading-relaxed outline-none"
+            >${Utils.escapeHtml(scene.narration)}</textarea>
+            ${
+              scene.audioUrl
+                ? `<div class="p-2 rounded-lg bg-slate-900/90 border ${isVoiceMatched ? 'border-slate-800' : 'border-amber-500/40'} flex items-center gap-2">
+                     <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded ${isVoiceMatched ? 'bg-blue-500/20 text-blue-300' : 'bg-amber-500/20 text-amber-300'} shrink-0" title="${isVoiceMatched ? 'Suara konsisten dengan pengaturan proyek' : 'Karakter suara berbeda dari pengaturan proyek saat ini'}">
+                       <i data-lucide="${isVoiceMatched ? 'lock' : 'alert-triangle'}" class="w-2.5 h-2.5"></i>
+                       ${Utils.escapeHtml(scene.audioVoiceName || 'AI Voice')}
+                     </span>
+                     <audio controls src="${scene.audioUrl}" class="w-full h-7"></audio>
+                     ${
+                       !isVoiceMatched
+                         ? `<button type="button" onclick="MediaEngine.generateSceneVoice(${index}, true)" class="px-2 py-1 rounded bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 text-[10px] font-semibold shrink-0 transition" title="Rekam ulang scene ini agar sama dengan suara proyek">Samakan</button>`
+                         : ''
+                     }
+                     <a href="${scene.audioUrl}" download="VO_Scene_${scene.sceneNumber}.wav" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0" title="Unduh Audio (.WAV)">
+                       <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                     </a>
+                   </div>`
+                : ''
+            }
+          </div>
+
+          <!-- 3-Visual Storyboard Breakdown Section -->
+          <div class="space-y-3 pt-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
+                  <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-purple-400"></i>
+                  Pembagian 3 Visual Sesuai Narasi
+                </span>
+                <span class="px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-200 text-[10px] font-semibold">
+                  3 Shot / Scene
+                </span>
+              </div>
+              <button
+                type="button"
+                onclick="MediaEngine.generateAllVisualsInScene(${index})"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold transition"
+              >
+                <i data-lucide="wand-2" class="w-3 h-3"></i>
+                <span>Generate 3 Visual Scene Ini</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${visualsGridHtml}
+            </div>
+          </div>
+        `;
+      },
+
+      updateSingleSceneCard(index) {
+        const proj = ProjectState.currentProject;
+        const cardEl = document.getElementById(`scene-card-${index}`);
+        if (!proj || !cardEl) return;
+        cardEl.innerHTML = this.buildSceneCardHtml(proj.scenes[index], index, proj.scenes.length, proj.aspectRatio);
+        lucide.createIcons();
+      },
+
+      renderProjectResult() {
+        const proj = ProjectState.currentProject;
+        if (!proj) return;
+
+        document.getElementById('empty-state').classList.add('hidden');
+        document.getElementById('result-content').classList.remove('hidden');
+
+        const totalVisuals = proj.scenes.reduce((acc, s) => acc + (s.visuals?.length || 3), 0);
+        document.getElementById('result-subtitle').textContent =
+          `${proj.scenes.length} Segmen (${totalVisuals} Visual) • ${proj.durationMin} Menit • Rasio ${proj.aspectRatio} • ${proj.platform}`;
+        document.getElementById('scene-count-pill').textContent = `${proj.scenes.length} Scene • ${totalVisuals} Visual`;
+
+        const mobileBadge = document.getElementById('mobile-scene-badge');
+        if (mobileBadge) {
+          mobileBadge.textContent = proj.scenes.length;
+          mobileBadge.classList.remove('hidden');
+        }
+        if (window.innerWidth < 1024) {
+          this.switchMobileTab('studio');
+        }
+
+        document.getElementById('res-main-title-input').value = proj.mainTitle;
+        document.getElementById('res-character-bible').value = proj.characterBible;
+
+        if (!proj.voiceConfig) {
+          proj.voiceConfig = ProjectState.getDefaultVoiceConfig();
+        }
+        document.getElementById('tts-voice-select').value = proj.voiceConfig.voiceName;
+        document.getElementById('tts-style-select').value = proj.voiceConfig.voiceStyle;
+        document.getElementById('tts-pace-select').value = proj.voiceConfig.voicePace;
+        document.getElementById('tts-anchor-input').value = proj.voiceConfig.voiceAnchor || '';
+        this.updateVoiceConsistencyStatus();
+
+        if (proj.fullAudioUrl) {
+          document.getElementById('full-audio-container').classList.remove('hidden');
+          document.getElementById('full-audio-player').src = proj.fullAudioUrl;
+        } else {
+          document.getElementById('full-audio-container').classList.add('hidden');
+        }
+
+        const listEl = document.getElementById('scenes-list');
+        listEl.innerHTML = '';
+
+        proj.scenes.forEach((scene, index) => {
+          const card = document.createElement('div');
+          card.id = `scene-card-${index}`;
+          card.className = 'bg-studio-input border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 transition hover:border-slate-700';
+          card.innerHTML = this.buildSceneCardHtml(scene, index, proj.scenes.length, proj.aspectRatio);
+          listEl.appendChild(card);
+        });
+
+        lucide.createIcons();
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 10. UTILITIES & INITIALIZATION
+     * =========================================================================
+     */
+    const Utils = {
+      escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      },
+
+      slugify(str) {
+        return String(str || 'project')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '_')
+          .replace(/^_|_$/g, '')
+          .slice(0, 40);
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        lucide.createIcons();
+        UI.updateApiKeyBadge();
+        UI.updateSavedCountBadge();
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
