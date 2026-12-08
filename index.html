@@ -1480,7 +1480,7 @@
       API_PROFILES_STORAGE: 'ai_story_studio_pro_api_profiles_v1',
       FLOW_ACCOUNT_STORAGE: 'ai_story_studio_pro_flow_account_v1',
       FLOW_ACCOUNTS_LIST_STORAGE: 'ai_story_studio_pro_flow_accounts_list_v1',
-      TEXT_MODELS: ['gemini-2.5-flash', 'gemini-2.5-flash-lite'],
+      TEXT_MODELS: ['gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'],
       IMAGE_MODELS: ['gemini-2.5-flash-image', 'gemini-3-pro-image-preview'],
       TTS_MODEL: 'gemini-2.5-flash-preview-tts',
       SAMPLE_IDEAS: [
@@ -1980,17 +1980,31 @@
         lucide.createIcons();
 
         try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${keyToTest}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: 'Balas dengan satu kata: OK' }] }]
-            })
-          });
-          if (!res.ok) {
-            const errTxt = await res.text();
-            throw new Error(this.formatFriendlyApiError(res.status, errTxt));
+          let isSuccess = false;
+          let lastTestError = null;
+          for (const model of CONFIG.TEXT_MODELS) {
+            try {
+              const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${keyToTest}`;
+              const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: 'Balas dengan satu kata: OK' }] }]
+                })
+              });
+              if (!res.ok) {
+                const errTxt = await res.text();
+                throw new Error(this.formatFriendlyApiError(res.status, errTxt));
+              }
+              isSuccess = true;
+              break;
+            } catch (err) {
+              lastTestError = err;
+              if (/API Key tidak valid/i.test(err.message)) break;
+            }
+          }
+          if (!isSuccess) {
+            throw lastTestError || new Error('Gagal terhubung ke model Gemini.');
           }
           UI.showToast('Koneksi Gemini API Key valid dan siap digunakan!', 'success');
         } catch (err) {
