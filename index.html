@@ -2,12 +2,11 @@
 <html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>AI Story Studio Pro — Script & Visual Production Studio</title>
 
   <!-- Tailwind CSS & Google Fonts -->
   <script>
-    // Safely apply Tailwind configuration once the CDN script is available
     function applyTailwindConfig() {
       if (typeof window.tailwind !== 'undefined') {
         window.tailwind.config = {
@@ -46,10 +45,11 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
   <style>
-    body {
+    html, body {
       background-color: #060911;
       color: #F1F5F9;
       font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
     }
 
     /* Fallback Studio Theme Utilities */
@@ -75,6 +75,12 @@
       background: #3B4F7D;
     }
 
+    /* Independent Scrollbar Styling for Split Panes */
+    .pane-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #253250 #0C111E;
+    }
+
     /* Custom Range Slider */
     input[type="range"] {
       -webkit-appearance: none;
@@ -84,7 +90,7 @@
     }
     input[type="range"]::-webkit-slider-runnable-track {
       background: #1E2942;
-      height: 0.375rem;
+      height: 0.45rem;
       border-radius: 9999px;
     }
     input[type="range"]::-webkit-slider-thumb {
@@ -93,8 +99,8 @@
       margin-top: -5px;
       background-color: #6366F1;
       border: 2px solid #FFFFFF;
-      height: 1rem;
-      width: 1rem;
+      height: 1.125rem;
+      width: 1.125rem;
       border-radius: 9999px;
       box-shadow: 0 0 12px rgba(99, 102, 241, 0.75);
       transition: transform 0.15s ease;
@@ -107,6 +113,16 @@
     .studio-panel {
       background: linear-gradient(180deg, rgba(17, 24, 42, 0.75) 0%, rgba(12, 17, 30, 0.95) 100%);
       border: 1px solid rgba(51, 65, 95, 0.45);
+    }
+
+    /* Mobile Touch Optimizations */
+    @media (max-width: 1023px) {
+      button, select, input, textarea {
+        touch-action: manipulation;
+      }
+      select, input[type="text"], input[type="password"], input[type="email"], input[type="url"], textarea {
+        font-size: 16px !important;
+      }
     }
 
     /* Image Motion & Ken Burns Animations */
@@ -160,36 +176,22 @@
     .anim-ken-burns-diagonal { animation: studioKenBurnsDiagonal 5s ease-in-out infinite alternate; }
     .anim-handheld-float { animation: studioHandheldFloat 5.5s ease-in-out infinite; }
     .anim-dramatic-pulse { animation: studioDramaticPulse 4s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate; }
-
-    /* Mobile Touch & Scroll Enhancements */
-    @media (max-width: 1023px) {
-      button, select, input, textarea {
-        touch-action: manipulation;
-      }
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
   </style>
 </head>
-<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col justify-between pb-16 lg:pb-0 selection:bg-indigo-500/30 selection:text-indigo-200">
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col justify-between selection:bg-indigo-500/30 selection:text-indigo-200 pb-20 lg:pb-0">
 
   <!-- ===================================================================== -->
-  <!-- TOAST NOTIFICATION CONTAINER                                          -->
+  <!-- TOAST NOTIFICATION CONTAINER (COMPACT MOBILE-SAFE)                    -->
   <!-- ===================================================================== -->
-  <div id="toast-container" class="fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 max-w-sm sm:w-full pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-16 sm:top-auto sm:bottom-5 right-3 left-3 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
   <!-- ===================================================================== -->
   <!-- TOP STUDIO NAVIGATION BAR                                             -->
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-30 shrink-0 bg-[#060911]/95 backdrop-blur-md border-b border-slate-800/80">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3">
+    <div class="max-w-[1440px] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3">
       <!-- Brand Identity -->
-      <div class="flex items-center gap-2.5 min-w-0">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-indigo-600/30 shrink-0">
           <i data-lucide="clapperboard" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
         </div>
@@ -198,7 +200,7 @@
             <span class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">AI Story Studio</span>
             <span class="px-1.5 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/30 text-purple-300 text-[10px] sm:text-[11px] font-extrabold tracking-wide shrink-0">PRO</span>
           </div>
-          <p class="hidden sm:block text-[10px] font-semibold tracking-widest uppercase text-slate-400">
+          <p class="hidden sm:block text-[10px] font-semibold tracking-widest uppercase text-slate-400 truncate">
             Script, Storyboard & Voice Production Engine
           </p>
         </div>
@@ -207,7 +209,7 @@
       <!-- Right Studio Status & Quick Project Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <!-- Project Save / Open Buttons -->
-        <div class="inline-flex items-center rounded-xl bg-studio-surface border border-slate-800 p-1 gap-1">
+        <div class="inline-flex items-center rounded-xl bg-studio-surface border border-slate-800 p-0.5 sm:p-1 gap-0.5 sm:gap-1">
           <button
             type="button"
             onclick="StorageManager.saveCurrentProject()"
@@ -221,7 +223,7 @@
             type="button"
             onclick="UI.openProjectsModal()"
             class="inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg hover:bg-slate-800 active:bg-slate-700 text-amber-300 text-xs font-medium transition"
-            title="Buka Proyek Tersimpan"
+            title="Buka Proyek & Sync Lintas Perangkat"
           >
             <i data-lucide="folder-open" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400"></i>
             <span><span class="hidden sm:inline">Proyek </span>(<span id="saved-count-badge">0</span>)</span>
@@ -240,14 +242,37 @@
           onclick="UI.openApiModal()"
           id="api-key-btn"
           class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-rose-950/35 hover:bg-rose-900/45 border border-rose-500/30 text-rose-300 text-xs font-semibold transition"
-          title="Konfigurasi Custom Gemini API Key"
+          title="Kelola Profil Gemini API Key Pribadi (Multi-User / Multi-Device)"
         >
           <i data-lucide="lock" id="api-lock-icon" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-rose-400"></i>
-          <span id="api-key-status-label" class="hidden xs:inline sm:inline">API</span>
+          <span id="api-key-status-label" class="hidden sm:inline">API</span>
+        </button>
+
+        <!-- Google Flow Account Integration Button -->
+        <button
+          type="button"
+          onclick="FlowIntegration.openModal()"
+          id="flow-connect-btn"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-cyan-950/40 hover:bg-cyan-900/50 border border-cyan-500/35 text-cyan-300 text-xs font-semibold transition"
+          title="Kelola Multi-Akun Google Flow (Veo Video Studio)"
+        >
+          <i data-lucide="workflow" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-cyan-400"></i>
+          <span id="flow-connect-label" class="hidden sm:inline">Google Flow</span>
+        </button>
+
+        <!-- Device Sync / Backup Button -->
+        <button
+          type="button"
+          onclick="DeviceSync.openModal()"
+          class="inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-xl bg-indigo-950/40 hover:bg-indigo-900/50 border border-indigo-500/35 text-indigo-300 text-xs font-semibold transition"
+          title="Transfer / Backup Profil API, Akun Flow & Proyek ke Perangkat Lain"
+        >
+          <i data-lucide="smartphone" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-indigo-400"></i>
+          <span class="hidden xl:inline">Sync Perangkat</span>
         </button>
 
         <!-- Engine Status Badge -->
-        <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/35 border border-emerald-500/25 text-emerald-300 text-xs font-semibold">
+        <div class="hidden xl:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/35 border border-emerald-500/25 text-emerald-300 text-xs font-semibold">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span>Gemini AI Ready</span>
         </div>
@@ -258,13 +283,13 @@
   <!-- ===================================================================== -->
   <!-- MAIN STUDIO SPLIT-PANE WORKSPACE                                      -->
   <!-- ===================================================================== -->
-  <main class="w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 flex-1 min-h-0 flex flex-col">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start lg:items-stretch flex-1 min-h-0">
+  <main class="w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-3.5 sm:py-5 flex-1 lg:min-h-0 lg:overflow-hidden">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:h-full">
 
       <!-- =================================================================== -->
       <!-- LEFT PANE (4 COLS): PRODUCTION BRIEF & CONFIGURATION                -->
       <!-- =================================================================== -->
-      <aside id="pane-brief" class="lg:col-span-4 lg:h-full lg:overflow-y-auto lg:pr-2 studio-panel rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
+      <aside id="pane-brief" class="lg:col-span-4 lg:h-full lg:overflow-y-auto pane-scroll studio-panel rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
         <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-800/80">
           <div>
             <h1 class="text-base font-bold text-white flex items-center gap-2">
@@ -279,7 +304,7 @@
             type="button"
             onclick="UI.fillSampleIdea()"
             id="btn-sample-fill"
-            class="shrink-0 px-3 py-2 sm:px-2.5 sm:py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 active:bg-indigo-500/35 border border-indigo-500/30 text-indigo-300 text-xs sm:text-[11px] font-semibold transition"
+            class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-xs font-semibold transition"
             title="Isi contoh otomatis sesuai mode aktif"
           >
             Ide Contoh
@@ -295,7 +320,7 @@
             class="py-2.5 sm:py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition bg-indigo-600 text-white shadow-sm"
           >
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            <span>Dari Ide (AI)</span>
+            <span>Dari Ide (AI Tulis)</span>
           </button>
           <button
             type="button"
@@ -325,7 +350,7 @@
             </div>
 
             <!-- 2. TARGET DURASI NASKAH -->
-            <div class="p-3.5 rounded-xl bg-studio-input/80 border border-slate-800/90 space-y-3">
+            <div class="p-3.5 rounded-xl bg-studio-input/80 border border-slate-800/90 space-y-2.5">
               <div class="flex items-center justify-between">
                 <label class="text-[11px] font-bold uppercase tracking-wider text-slate-300">
                   2. Target Durasi
@@ -335,15 +360,15 @@
                 </span>
               </div>
 
-              <!-- Preset Buttons (Touch Friendly on Mobile) -->
-              <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5" id="duration-presets">
-                <button type="button" data-min="1" onclick="UI.setDuration(1)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-indigo-600/25 border-indigo-500 text-indigo-200">1m</button>
-                <button type="button" data-min="3" onclick="UI.setDuration(3)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">3m</button>
-                <button type="button" data-min="5" onclick="UI.setDuration(5)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">5m</button>
-                <button type="button" data-min="8" onclick="UI.setDuration(8)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">8m</button>
-                <button type="button" data-min="10" onclick="UI.setDuration(10)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">10m</button>
-                <button type="button" data-min="12" onclick="UI.setDuration(12)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">12m</button>
-                <button type="button" data-min="15" onclick="UI.setDuration(15)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">15m</button>
+              <!-- Preset Buttons -->
+              <div class="grid grid-cols-7 gap-1" id="duration-presets">
+                <button type="button" data-min="1" onclick="UI.setDuration(1)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-[11px] font-semibold border transition bg-indigo-600/25 border-indigo-500 text-indigo-200">1m</button>
+                <button type="button" data-min="3" onclick="UI.setDuration(3)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">3m</button>
+                <button type="button" data-min="5" onclick="UI.setDuration(5)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">5m</button>
+                <button type="button" data-min="8" onclick="UI.setDuration(8)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">8m</button>
+                <button type="button" data-min="10" onclick="UI.setDuration(10)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">10m</button>
+                <button type="button" data-min="12" onclick="UI.setDuration(12)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">12m</button>
+                <button type="button" data-min="15" onclick="UI.setDuration(15)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">15m</button>
               </div>
 
               <input
@@ -368,7 +393,7 @@
                 <button
                   type="button"
                   onclick="document.getElementById('manual-script-input').value=''; UI.updateManualScriptStats();"
-                  class="text-xs sm:text-[10px] py-1 px-2 rounded bg-slate-800/60 text-slate-300 hover:text-rose-300 transition"
+                  class="text-[11px] text-slate-400 hover:text-rose-300 transition py-0.5 px-1.5"
                 >
                   Bersihkan
                 </button>
@@ -405,7 +430,7 @@
                 </label>
                 <select
                   id="manual-scene-target"
-                  class="w-full rounded-lg bg-studio-surface border border-slate-700/80 focus:border-indigo-500 px-3 py-2.5 sm:py-1.5 text-sm sm:text-xs text-slate-100 outline-none"
+                  class="w-full rounded-lg bg-studio-surface border border-slate-700/80 focus:border-indigo-500 px-3 py-2 text-xs text-slate-100 outline-none"
                 >
                   <option value="auto" selected>Otomatis (Sesuai alur paragraf & jeda cerita)</option>
                   <option value="4">Ringkas (~4 - 5 Scene)</option>
@@ -415,7 +440,7 @@
                 </select>
               </div>
 
-              <label class="flex items-start gap-2.5 cursor-pointer pt-1">
+              <label class="flex items-start gap-2.5 cursor-pointer pt-0.5">
                 <input
                   type="checkbox"
                   id="manual-keep-exact"
@@ -438,7 +463,7 @@
               <select
                 id="platform-select"
                 onchange="UI.syncPlatformRatio(this.value)"
-                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3 py-2.5 sm:py-2 text-sm sm:text-xs text-slate-100 outline-none"
+                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3 py-2.5 sm:py-2 text-xs text-slate-100 outline-none"
               >
                 <option value="YouTube Long Video (Video Panjang)">YouTube Long Video</option>
                 <option value="YouTube Shorts">YouTube Shorts</option>
@@ -454,7 +479,7 @@
               </label>
               <select
                 id="aspect-ratio"
-                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3 py-2.5 sm:py-2 text-sm sm:text-xs text-slate-100 outline-none"
+                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3 py-2.5 sm:py-2 text-xs text-slate-100 outline-none"
               >
                 <option value="16:9">16:9 (Horizontal)</option>
                 <option value="9:16">9:16 (Vertical)</option>
@@ -471,7 +496,7 @@
             </label>
             <select
               id="visual-style"
-              class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3 py-2.5 sm:py-2 text-sm sm:text-xs text-slate-100 outline-none"
+              class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3 py-2.5 sm:py-2 text-xs text-slate-100 outline-none"
             >
               <option value="Realistic Photography (Foto Realistis & Sinematik 8K)">Realistic Photography (Foto Realistis 8K)</option>
               <option value="Cinematic Realism (Film Still, Dramatic Lighting)">Cinematic Realism (Film Still & Dramatic)</option>
@@ -496,7 +521,7 @@
                 </label>
                 <select
                   id="persona-select"
-                  class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3 py-2.5 sm:py-2 text-sm sm:text-xs text-slate-100 outline-none"
+                  class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3 py-2.5 sm:py-2 text-xs text-slate-100 outline-none"
                 >
                   <option value="Santai & Gaul (Kata ganti: Lu / Gua)">Santai & Gaul (Lu / Gua)</option>
                   <option value="Semi-Formal Friendly (Kata ganti: Kamu / Aku)">Semi-Formal (Kamu / Aku)</option>
@@ -512,7 +537,7 @@
                 </label>
                 <select
                   id="tone-select"
-                  class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3 py-2.5 sm:py-2 text-sm sm:text-xs text-slate-100 outline-none"
+                  class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3 py-2.5 sm:py-2 text-xs text-slate-100 outline-none"
                 >
                   <option value="Edukatif & Informatif">Edukatif & Informatif</option>
                   <option value="Misteri & Konspirasi">Misteri & Konspirasi</option>
@@ -533,7 +558,7 @@
                 type="text"
                 id="keywords-input"
                 placeholder="Contoh: studi kasus 2024, fakta sejarah..."
-                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3.5 py-2.5 sm:py-2 text-sm sm:text-xs text-slate-100 placeholder-slate-500 outline-none"
+                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3.5 py-2.5 sm:py-2 text-xs text-slate-100 placeholder-slate-500 outline-none"
               />
             </div>
           </div>
@@ -542,7 +567,7 @@
           <button
             type="submit"
             id="btn-generate-main"
-            class="w-full py-3.5 sm:py-3 px-5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-600 to-fuchsia-600 hover:from-indigo-400 hover:via-purple-500 hover:to-fuchsia-500 text-white font-bold text-sm shadow-lg shadow-purple-700/30 flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+            class="w-full py-3.5 sm:py-3 px-5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-600 to-fuchsia-600 hover:from-indigo-400 hover:via-purple-500 hover:to-fuchsia-500 text-white font-bold text-sm shadow-lg shadow-purple-700/30 flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <i data-lucide="sparkles" class="w-4 h-4"></i>
             <span id="btn-generate-label">Bikin Naskah & Visual Segmen!</span>
@@ -553,31 +578,31 @@
       <!-- =================================================================== -->
       <!-- RIGHT PANE (8 COLS): STORYBOARD, VOICE & PRODUCTION WORKSPACE       -->
       <!-- =================================================================== -->
-      <section id="pane-studio" class="hidden lg:block lg:col-span-8 lg:h-full lg:overflow-y-auto lg:pr-2 studio-panel rounded-2xl p-4 sm:p-6 shadow-2xl space-y-5 min-h-[520px] lg:min-h-0">
+      <section id="pane-studio" class="hidden lg:block lg:col-span-8 lg:h-full lg:overflow-y-auto pane-scroll studio-panel rounded-2xl p-4 sm:p-6 shadow-2xl space-y-5">
 
         <!-- Top Studio Toolbar -->
-        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 pb-4 border-b border-slate-800/80">
-          <div class="flex items-start gap-3">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-800/80">
+          <div class="flex items-start gap-2.5 sm:gap-3">
             <div class="w-9 h-9 rounded-xl bg-pink-500/15 border border-pink-500/30 flex items-center justify-center shrink-0 mt-0.5">
               <i data-lucide="film" class="w-4 h-4 text-pink-400"></i>
             </div>
             <div>
-              <h2 class="text-base font-bold text-white leading-tight">Studio Naskah & Storyboard</h2>
+              <h2 class="text-sm sm:text-base font-bold text-white leading-tight">Studio Naskah & Storyboard</h2>
               <p id="result-subtitle" class="text-xs text-slate-400 mt-0.5">Siap meracik produksi video...</p>
             </div>
           </div>
 
-          <!-- Batch & Export Toolbar (Mobile-friendly scrollable / wrapping actions) -->
-          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+          <!-- Batch & Export Toolbar -->
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <!-- Auto-Batch Visual -->
             <button
               type="button"
               onclick="MediaEngine.batchGenerateImages()"
               id="btn-batch-images"
-              class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition"
+              class="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition"
               title="Generate semua visual (3 visual per scene) secara otomatis"
             >
-              <i data-lucide="image-plus" class="w-3.5 h-3.5 shrink-0"></i>
+              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
               <span>Batch Visual</span>
             </button>
 
@@ -586,23 +611,23 @@
               type="button"
               onclick="MediaEngine.batchGenerateVoices(false)"
               id="btn-batch-voices"
-              class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 text-xs font-semibold transition"
+              class="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 text-xs font-semibold transition"
               title="Generate semua Voice-Over segmen secara otomatis"
             >
-              <i data-lucide="mic" class="w-3.5 h-3.5 shrink-0"></i>
+              <i data-lucide="mic" class="w-3.5 h-3.5"></i>
               <span>Batch Voice</span>
             </button>
 
             <!-- Global Motion Preset Selector -->
-            <div class="col-span-2 sm:col-span-1 inline-flex items-center gap-1.5 px-3 py-2 sm:px-2.5 sm:py-1 rounded-xl sm:rounded-lg bg-purple-950/35 border border-purple-500/35">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:py-1 rounded-lg bg-purple-950/35 border border-purple-500/35">
               <i data-lucide="move" class="w-3.5 h-3.5 text-purple-400 shrink-0"></i>
               <select
                 id="global-motion-select"
                 onchange="if(this.value) { ProjectState.applyGlobalMotion(this.value); this.value=''; }"
-                class="w-full bg-transparent text-purple-200 text-xs font-semibold outline-none cursor-pointer"
+                class="bg-transparent text-purple-200 text-xs font-semibold outline-none cursor-pointer"
                 title="Terapkan gaya animasi gambar ke semua scene sekaligus"
               >
-                <option value="" class="bg-slate-900">Animasi Semua Scene...</option>
+                <option value="" class="bg-slate-900">Animasi Semua...</option>
                 <option value="auto-variety" class="bg-slate-900">✨ Variasi Sinematik Otomatis</option>
                 <option value="zoom-in" class="bg-slate-900">🔍 Zoom In Halus</option>
                 <option value="zoom-out" class="bg-slate-900">🔭 Zoom Out Sinematik</option>
@@ -618,11 +643,11 @@
             </div>
 
             <!-- Quick Copy Group -->
-            <div class="col-span-2 sm:col-span-1 grid grid-cols-3 sm:inline-flex rounded-xl sm:rounded-lg bg-studio-input border border-slate-800 p-1 sm:p-0.5 gap-1 sm:gap-0">
+            <div class="inline-flex rounded-lg bg-studio-input border border-slate-800 p-0.5">
               <button
                 type="button"
                 onclick="ExportEngine.copyAllScript()"
-                class="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1 rounded-lg sm:rounded-md hover:bg-slate-800 text-slate-300 text-xs font-medium transition"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-md hover:bg-slate-800 text-slate-300 text-xs font-medium transition"
                 title="Salin Naskah Lengkap"
               >
                 <i data-lucide="copy" class="w-3 h-3 text-amber-400"></i>
@@ -631,7 +656,7 @@
               <button
                 type="button"
                 onclick="ExportEngine.copyAllImagePrompts()"
-                class="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1 rounded-lg sm:rounded-md hover:bg-slate-800 text-slate-300 text-xs font-medium transition"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-md hover:bg-slate-800 text-slate-300 text-xs font-medium transition"
                 title="Salin Semua Prompt Gambar"
               >
                 <i data-lucide="image" class="w-3 h-3 text-purple-400"></i>
@@ -640,7 +665,7 @@
               <button
                 type="button"
                 onclick="ExportEngine.copyAllVideoPrompts()"
-                class="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1 rounded-lg sm:rounded-md hover:bg-slate-800 text-slate-300 text-xs font-medium transition"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-md hover:bg-slate-800 text-slate-300 text-xs font-medium transition"
                 title="Salin Semua Prompt Video Veo/Flow"
               >
                 <i data-lucide="video" class="w-3 h-3 text-emerald-400"></i>
@@ -648,11 +673,22 @@
               </button>
             </div>
 
+            <!-- Google Flow Bridge -->
+            <button
+              type="button"
+              onclick="FlowIntegration.openModal()"
+              class="inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-200 text-xs font-semibold transition"
+              title="Buka Google Flow Studio Bridge & Kirim Shot Veo"
+            >
+              <i data-lucide="workflow" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span>Flow Studio</span>
+            </button>
+
             <!-- Prompter & ZIP -->
             <button
               type="button"
               onclick="PrompterEngine.open()"
-              class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-2.5 sm:py-1.5 rounded-xl sm:rounded-lg bg-studio-input hover:bg-slate-800 border border-slate-800 text-cyan-300 text-xs font-medium transition"
+              class="inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg bg-studio-input hover:bg-slate-800 border border-slate-800 text-cyan-300 text-xs font-medium transition"
               title="Buka Teleprompter Layar Penuh"
             >
               <i data-lucide="monitor-play" class="w-3.5 h-3.5"></i>
@@ -662,7 +698,7 @@
             <button
               type="button"
               onclick="ExportEngine.exportFullProjectZip()"
-              class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-xs font-semibold transition"
+              class="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-xs font-semibold transition"
               title="Unduh Seluruh Aset Produksi dalam ZIP"
             >
               <i data-lucide="package" class="w-3.5 h-3.5"></i>
@@ -697,7 +733,7 @@
         <!-- ================================================================= -->
         <!-- STATE 1: LOADING SKELETON                                         -->
         <!-- ================================================================= -->
-        <div id="loading-state" class="hidden py-20 text-center space-y-4">
+        <div id="loading-state" class="hidden py-16 sm:py-20 text-center space-y-4">
           <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center mx-auto">
             <i data-lucide="loader-2" class="w-7 h-7 text-indigo-400 animate-spin"></i>
           </div>
@@ -712,7 +748,7 @@
         <!-- ================================================================= -->
         <!-- STATE 2: EMPTY WORKSPACE PLACEHOLDER                              -->
         <!-- ================================================================= -->
-        <div id="empty-state" class="py-12 sm:py-20 text-center space-y-4">
+        <div id="empty-state" class="py-14 sm:py-20 text-center space-y-4">
           <div class="w-14 h-14 rounded-2xl bg-slate-800/70 border border-slate-700/60 flex items-center justify-center mx-auto">
             <i data-lucide="pen-tool" class="w-6 h-6 text-slate-400"></i>
           </div>
@@ -720,23 +756,23 @@
             <h3 class="text-base font-bold text-slate-200">Workspace Produksi Masih Kosong</h3>
             <p class="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
               Tulis topik atau ide mentah di tab
-              <button type="button" onclick="UI.switchMobileTab('brief'); document.getElementById('topic-input').focus();" class="text-indigo-400 font-semibold hover:underline">
+              <button type="button" onclick="UI.switchMobilePane('brief'); document.getElementById('topic-input').focus();" class="text-indigo-400 font-semibold hover:underline">
                 Racik Naskah
-              </button>, atur durasi & gaya visual, lalu klik tombol Generate.
+              </button>, atur durasi & gaya visual, lalu mulai produksi.
             </p>
           </div>
           <div class="pt-2 flex flex-wrap justify-center gap-2 text-[11px] text-slate-500">
             <span class="px-2.5 py-1 rounded-full bg-studio-input border border-slate-800">✨ Auto-Segmentasi Scene</span>
             <span class="px-2.5 py-1 rounded-full bg-studio-input border border-slate-800">🎨 Konsistensi Karakter</span>
             <span class="px-2.5 py-1 rounded-full bg-studio-input border border-slate-800">🔒 Pengunci Karakter Suara</span>
-            <span class="px-2.5 py-1 rounded-full bg-studio-input border border-slate-800">📦 Export ZIP Siap Edit</span>
+            <span class="px-2.5 py-1 rounded-full bg-studio-input border border-slate-800">🌊 Google Flow Bridge</span>
           </div>
         </div>
 
         <!-- ================================================================= -->
         <!-- STATE 3: GENERATED STUDIO WORKSPACE                               -->
         <!-- ================================================================= -->
-        <div id="result-content" class="hidden space-y-6">
+        <div id="result-content" class="hidden space-y-5 sm:space-y-6">
 
           <!-- Project Title & Quick Downloads Header -->
           <div class="bg-studio-input border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4">
@@ -751,7 +787,7 @@
                     onclick="ExportEngine.downloadPromptsTxt('image')"
                     class="text-[11px] text-slate-400 hover:text-indigo-300 flex items-center gap-1 transition"
                   >
-                    <i data-lucide="file-text" class="w-3 h-3"></i> Unduh Prompt Gambar (.txt)
+                    <i data-lucide="file-text" class="w-3 h-3"></i> Prompt Gambar (.txt)
                   </button>
                   <span class="text-slate-700">•</span>
                   <button
@@ -759,7 +795,7 @@
                     onclick="ExportEngine.downloadPromptsTxt('video')"
                     class="text-[11px] text-slate-400 hover:text-emerald-300 flex items-center gap-1 transition"
                   >
-                    <i data-lucide="file-video" class="w-3 h-3"></i> Unduh Prompt Video (.txt)
+                    <i data-lucide="file-video" class="w-3 h-3"></i> Prompt Video (.txt)
                   </button>
                 </div>
                 <input
@@ -774,7 +810,7 @@
                 type="button"
                 onclick="MediaEngine.generateFullVoiceOver()"
                 id="btn-tts-full"
-                class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 text-xs font-semibold transition"
+                class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 text-xs font-semibold transition"
               >
                 <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
                 <span>Generate Voice-Over Full</span>
@@ -787,13 +823,13 @@
                 <i data-lucide="disc" class="w-4 h-4 text-blue-400 animate-spin" style="animation-duration: 6s;"></i>
                 <span id="full-audio-label">Voice-Over Lengkap Siap Diputar</span>
               </div>
-              <div class="flex items-center gap-2 flex-1 justify-end">
-                <audio id="full-audio-player" controls class="h-8 max-w-xs sm:max-w-md"></audio>
+              <div class="flex items-center gap-2 flex-1 justify-end min-w-[220px]">
+                <audio id="full-audio-player" controls class="h-9 sm:h-8 w-full max-w-xs sm:max-w-md"></audio>
                 <a
                   id="full-audio-download"
                   href="#"
                   download="Full_VoiceOver.wav"
-                  class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+                  class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition shrink-0"
                   title="Unduh Audio Full (.WAV)"
                 >
                   <i data-lucide="download" class="w-4 h-4"></i>
@@ -803,7 +839,7 @@
 
             <!-- Studio Drawers: Voice Studio & Character Bible -->
             <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5 pt-1">
-                <!-- Google AI Studio Voice Config (Locked Per Project) -->
+              <!-- Google AI Studio Voice Config (Locked Per Project) -->
               <div class="p-3.5 rounded-xl bg-blue-950/15 border border-blue-500/25 flex flex-col justify-between space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
@@ -816,11 +852,11 @@
                       <span id="voice-lock-name">Terkunci: Puck</span>
                     </span>
                   </div>
-                  <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                  <div class="flex items-center gap-1.5">
                     <button
                       type="button"
                       onclick="MediaEngine.batchGenerateVoices(true)"
-                      class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:px-2 sm:py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/35 text-blue-200 text-xs sm:text-[10px] font-semibold transition"
+                      class="inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/35 text-blue-200 text-[11px] sm:text-[10px] font-semibold transition"
                       title="Rekam ulang semua scene agar memakai karakter suara terkunci saat ini"
                     >
                       <i data-lucide="refresh-cw" class="w-3 h-3"></i>
@@ -830,9 +866,9 @@
                       type="button"
                       onclick="MediaEngine.previewSelectedVoice()"
                       id="btn-preview-voice"
-                      class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-[11px] font-medium transition"
+                      class="inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-medium transition"
                     >
-                      <i data-lucide="play-circle" class="w-3.5 h-3.5 sm:w-3 sm:h-3 text-cyan-400"></i>
+                      <i data-lucide="play-circle" class="w-3 h-3 text-cyan-400"></i>
                       <span id="preview-voice-label">Tes Suara</span>
                     </button>
                   </div>
@@ -845,19 +881,19 @@
                   <button
                     type="button"
                     onclick="MediaEngine.batchGenerateVoices(true)"
-                    class="shrink-0 px-2 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/40 text-amber-100 font-semibold transition"
+                    class="shrink-0 px-2.5 py-1 rounded bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/40 text-amber-100 font-semibold transition"
                   >
                     Perbarui Semua
                   </button>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
                     <label for="tts-voice-select" class="block text-[10px] font-semibold text-slate-400 mb-1">Karakter Suara</label>
                     <select
                       id="tts-voice-select"
                       onchange="ProjectState.updateVoiceConfig('voiceName', this.value)"
-                      class="w-full rounded-lg bg-studio-surface border border-slate-700/80 focus:border-blue-500 px-2.5 py-2 sm:px-2 sm:py-1.5 text-xs sm:text-[11px] text-slate-100 outline-none"
+                      class="w-full rounded-lg bg-studio-surface border border-slate-700/80 focus:border-blue-500 px-2.5 py-2 sm:py-1.5 text-xs sm:text-[11px] text-slate-100 outline-none"
                     >
                       <optgroup label="Energetic & Upbeat">
                         <option value="Puck" selected>Puck — Upbeat & Lincah</option>
@@ -901,7 +937,7 @@
                     <select
                       id="tts-style-select"
                       onchange="ProjectState.updateVoiceConfig('voiceStyle', this.value)"
-                      class="w-full rounded-lg bg-studio-surface border border-slate-700/80 focus:border-blue-500 px-2.5 py-2 sm:px-2 sm:py-1.5 text-xs sm:text-[11px] text-slate-100 outline-none"
+                      class="w-full rounded-lg bg-studio-surface border border-slate-700/80 focus:border-blue-500 px-2.5 py-2 sm:py-1.5 text-xs sm:text-[11px] text-slate-100 outline-none"
                     >
                       <option value="alami, jelas, dan engaging">Natural & Engaging</option>
                       <option value="gaya narator dokumenter yang berwibawa, tenang, dan mendalam">Dokumenter</option>
@@ -919,7 +955,7 @@
                     <select
                       id="tts-pace-select"
                       onchange="ProjectState.updateVoiceConfig('voicePace', this.value)"
-                      class="w-full rounded-lg bg-studio-surface border border-slate-700/80 focus:border-blue-500 px-2.5 py-2 sm:px-2 sm:py-1.5 text-xs sm:text-[11px] text-slate-100 outline-none"
+                      class="w-full rounded-lg bg-studio-surface border border-slate-700/80 focus:border-blue-500 px-2.5 py-2 sm:py-1.5 text-xs sm:text-[11px] text-slate-100 outline-none"
                     >
                       <option value="tempo normal yang pas dan mudah diikuti">Normal (1.0x)</option>
                       <option value="tempo sedikit lebih cepat dan dinamis">Dinamis (1.15x)</option>
@@ -939,7 +975,7 @@
                     id="tts-anchor-input"
                     oninput="ProjectState.updateVoiceConfig('voiceAnchor', this.value)"
                     placeholder="Contoh: intonasi stabil, artikulasi Bahasa Indonesia jernih, warna suara konsisten antar adegan"
-                    class="w-full rounded-lg bg-studio-surface/90 border border-slate-800 focus:border-blue-500/60 px-2.5 py-1.5 text-[11px] text-slate-200 outline-none"
+                    class="w-full rounded-lg bg-studio-surface/90 border border-slate-800 focus:border-blue-500/60 px-2.5 py-2 sm:py-1.5 text-xs sm:text-[11px] text-slate-200 outline-none"
                   />
                 </div>
               </div>
@@ -972,7 +1008,7 @@
             <button
               type="button"
               onclick="ProjectState.addNewScene()"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition"
+              class="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition"
             >
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>Tambah Scene Manual</span>
@@ -987,81 +1023,115 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- MOBILE BOTTOM NAVIGATION BAR (SWITCH BRIEF VS STUDIO)                 -->
+  <!-- MOBILE BOTTOM PANE SWITCHER (SHOWN ONLY ON PHONE / TABLET < 1024px)   -->
   <!-- ===================================================================== -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#080C16]/95 backdrop-blur-md border-t border-slate-800/90 px-3 py-2">
-    <div class="grid grid-cols-2 gap-2 max-w-md mx-auto">
-      <button
-        type="button"
-        id="mobile-nav-brief"
-        onclick="UI.switchMobileTab('brief')"
-        class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/25"
-      >
-        <i data-lucide="wand-2" class="w-4 h-4"></i>
-        <span>1. Racik Naskah</span>
-      </button>
-      <button
-        type="button"
-        id="mobile-nav-studio"
-        onclick="UI.switchMobileTab('studio')"
-        class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-studio-surface border border-slate-800 text-slate-300"
-      >
-        <i data-lucide="film" class="w-4 h-4 text-pink-400"></i>
-        <span>2. Hasil Studio</span>
-        <span id="mobile-scene-badge" class="hidden px-1.5 py-0.5 rounded-full bg-purple-500/30 text-purple-200 text-[10px] font-extrabold">0</span>
-      </button>
-    </div>
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#080C16]/95 backdrop-blur-lg border-t border-slate-800/90 px-3 py-2 flex items-center gap-2 shadow-2xl">
+    <button
+      type="button"
+      id="mobile-tab-brief"
+      onclick="UI.switchMobilePane('brief')"
+      class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
+    >
+      <i data-lucide="wand-2" class="w-4 h-4"></i>
+      <span>1. Racik Naskah</span>
+    </button>
+    <button
+      type="button"
+      id="mobile-tab-studio"
+      onclick="UI.switchMobilePane('studio')"
+      class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-studio-card text-slate-300 border border-slate-800"
+    >
+      <i data-lucide="film" class="w-4 h-4 text-pink-400"></i>
+      <span>2. Hasil Studio</span>
+      <span id="mobile-scene-badge" class="hidden px-1.5 py-0.5 rounded-full bg-purple-500/30 text-purple-200 text-[10px] font-extrabold">0</span>
+    </button>
   </nav>
 
   <!-- ===================================================================== -->
-  <!-- FOOTER                                                                -->
+  <!-- FOOTER (DESKTOP)                                                      -->
   <!-- ===================================================================== -->
-  <footer class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-3 shrink-0 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 text-center sm:text-left">
+  <footer class="hidden lg:flex w-full max-w-[1440px] mx-auto px-6 py-2.5 shrink-0 border-t border-slate-800/60 items-center justify-between gap-2 text-xs text-slate-500">
     <div>AI Story Studio Pro • Script, Storyboard & Voice Production Engine</div>
-    <div>Powered by <span class="text-indigo-400 font-semibold">Google Gemini Multimodal AI</span></div>
+    <div>Powered by <span class="text-indigo-400 font-semibold">Google Gemini & Veo Flow Bridge</span></div>
   </footer>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 1: CUSTOM API KEY CONFIGURATION (BYOK)                          -->
+  <!-- MODAL 1: MULTI-USER CUSTOM API KEY CONFIGURATION (BYOK)               -->
   <!-- ===================================================================== -->
-  <div id="api-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-studio-surface border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+  <div id="api-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-studio-surface border border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
           <i data-lucide="key-round" class="w-4 h-4 text-rose-400"></i>
-          <span>Konfigurasi API Key (BYOK)</span>
+          <span>Manajemen Profil API Key (BYOK)</span>
         </h3>
-        <button type="button" onclick="UI.closeModal('api-modal')" class="text-slate-400 hover:text-white">
+        <button type="button" onclick="UI.closeModal('api-modal')" class="p-1 text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <p class="text-xs text-slate-400 leading-relaxed">
-        Secara default aplikasi menggunakan kunci runtime bawaan. Jika Anda ingin memakai Gemini API Key pribadi untuk kuota khusus, masukkan di bawah ini (tersimpan lokal di browser Anda).
+        Setiap pengguna atau perangkat dapat memakai <strong>Gemini API Key masing-masing</strong>. Kunci disimpan terisolasi di browser perangkat ini dan dapat diekspor ke perangkat lain melalui menu <em>Sync Perangkat</em>.
       </p>
-      <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Google Gemini API Key</label>
-        <input
-          type="password"
-          id="custom-api-key-input"
-          placeholder="AIzaSy..."
-          class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3.5 py-2.5 text-sm text-white outline-none"
-        />
+
+      <!-- Saved API Profiles List -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Profil API Key Tersimpan</span>
+          <span id="api-active-profile-badge" class="text-[10px] font-semibold text-emerald-300">Mode: Default / Bawaan</span>
+        </div>
+        <div id="api-profiles-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
       </div>
-      <div class="flex items-center justify-end gap-2 pt-2">
-        <button
-          type="button"
-          onclick="ApiClient.clearCustomKey()"
-          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
-        >
-          Reset Default
-        </button>
-        <button
-          type="button"
-          onclick="ApiClient.saveCustomKey()"
-          class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
-        >
-          Simpan Kunci
-        </button>
+
+      <!-- Add / Update API Profile Form -->
+      <div class="p-3.5 rounded-xl bg-studio-input border border-slate-800 space-y-3">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">+ Tambah / Perbarui Profil API Key</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Label Pengguna / Perangkat</label>
+            <input
+              type="text"
+              id="api-profile-label-input"
+              placeholder="Contoh: Akun Budi / HP Kerja"
+              class="w-full rounded-xl bg-studio-surface border border-slate-700/80 focus:border-indigo-500 px-3 py-2 text-xs text-white outline-none"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Google Gemini API Key</label>
+            <input
+              type="password"
+              id="custom-api-key-input"
+              placeholder="AIzaSy..."
+              class="w-full rounded-xl bg-studio-surface border border-slate-700/80 focus:border-indigo-500 px-3 py-2 text-xs text-white outline-none"
+            />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button
+            type="button"
+            onclick="ApiClient.testApiKeyConnection()"
+            id="btn-test-api-key"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition"
+          >
+            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+            <span>Tes Koneksi Key</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="ApiClient.clearCustomKey()"
+              class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
+            >
+              Pakai Bawaan
+            </button>
+            <button
+              type="button"
+              onclick="ApiClient.saveCustomKey()"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
+            >
+              Simpan & Aktifkan
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1081,7 +1151,7 @@
           type="button"
           id="prompter-play-btn"
           onclick="PrompterEngine.toggleScroll()"
-          class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition"
+          class="px-3.5 py-2 sm:py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition"
         >
           <i data-lucide="play" class="w-3.5 h-3.5"></i>
           <span>Mulai Scroll</span>
@@ -1094,22 +1164,22 @@
 
         <div class="flex items-center gap-1.5 text-xs text-slate-300">
           <span>Font:</span>
-          <button type="button" onclick="PrompterEngine.adjustFont(-4)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">A-</button>
-          <button type="button" onclick="PrompterEngine.adjustFont(4)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">A+</button>
+          <button type="button" onclick="PrompterEngine.adjustFont(-4)" class="px-2.5 py-1.5 sm:py-1 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">A-</button>
+          <button type="button" onclick="PrompterEngine.adjustFont(4)" class="px-2.5 py-1.5 sm:py-1 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">A+</button>
         </div>
 
         <button
           type="button"
           onclick="PrompterEngine.close()"
-          class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-semibold transition"
+          class="px-3 py-2 sm:py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-semibold transition"
         >
           Tutup
         </button>
       </div>
     </div>
 
-    <div id="prompter-scroll-area" class="flex-1 overflow-y-auto px-6 sm:px-16 py-16">
-      <div id="prompter-text" class="max-w-3xl mx-auto text-center font-bold text-slate-100 leading-relaxed space-y-10" style="font-size: 32px;"></div>
+    <div id="prompter-scroll-area" class="flex-1 overflow-y-auto px-5 sm:px-16 py-12 sm:py-16">
+      <div id="prompter-text" class="max-w-3xl mx-auto text-center font-bold text-slate-100 leading-relaxed space-y-10" style="font-size: 28px;"></div>
       <div class="h-72"></div>
     </div>
   </div>
@@ -1118,13 +1188,13 @@
   <!-- MODAL 3: SAVED PROJECTS DRAWER / MODAL                                -->
   <!-- ===================================================================== -->
   <div id="projects-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-studio-surface border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+    <div class="bg-studio-surface border border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
           <i data-lucide="folder-open" class="w-4 h-4 text-amber-400"></i>
           <span>Proyek Tersimpan di Browser</span>
         </h3>
-        <button type="button" onclick="UI.closeModal('projects-modal')" class="text-slate-400 hover:text-white">
+        <button type="button" onclick="UI.closeModal('projects-modal')" class="p-1 text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -1135,7 +1205,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 4: FULLSCREEN IMAGE LIGHTBOX PREVIEW                            -->
   <!-- ===================================================================== -->
-  <div id="lightbox-modal" onclick="UI.closeModal('lightbox-modal')" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out">
+  <div id="lightbox-modal" onclick="UI.closeModal('lightbox-modal')" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 cursor-zoom-out">
     <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full flex flex-col items-center gap-3 cursor-default">
       <div class="w-full flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
         <div class="flex items-center gap-2">
@@ -1147,7 +1217,7 @@
             type="button"
             id="lightbox-toggle-motion-btn"
             onclick="UI.toggleLightboxMotion()"
-            class="px-2.5 py-1 rounded-lg bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/40 text-purple-200 text-xs font-semibold flex items-center gap-1 transition"
+            class="px-2.5 py-1.5 sm:py-1 rounded-lg bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/40 text-purple-200 text-xs font-semibold flex items-center gap-1 transition"
           >
             <i data-lucide="play" class="w-3.5 h-3.5"></i>
             <span id="lightbox-motion-btn-label">Putar Animasi</span>
@@ -1158,7 +1228,239 @@
         </div>
       </div>
       <div class="overflow-hidden rounded-xl border border-slate-700 shadow-2xl bg-black flex items-center justify-center">
-        <img id="lightbox-img" src="" alt="Preview" class="max-h-[78vh] w-auto object-contain transition-transform" />
+        <img id="lightbox-img" src="" alt="Preview" class="max-h-[75vh] w-auto object-contain transition-transform" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: GOOGLE FLOW & VEO STUDIO INTEGRATION BRIDGE                  -->
+  <!-- ===================================================================== -->
+  <div id="flow-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-studio-surface border border-cyan-500/30 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 bg-gradient-to-r from-cyan-950/60 via-slate-900 to-indigo-950/50 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center shrink-0">
+            <i data-lucide="workflow" class="w-5 h-5 text-cyan-300"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm sm:text-base font-extrabold text-white">Google Flow & Veo Studio Bridge</h3>
+              <span id="flow-status-pill" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-bold">
+                Belum Terhubung
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400">Kelola banyak akun Google Flow, kirim prompt Veo 3, dan ekspor aset keyframe.</p>
+          </div>
+        </div>
+        <button type="button" onclick="UI.closeModal('flow-modal')" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Step 0: Multi-Account Switcher -->
+        <div class="p-3.5 rounded-xl bg-cyan-950/20 border border-cyan-500/25 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+              <i data-lucide="users" class="w-3.5 h-3.5"></i>
+              Daftar Akun Google Flow Tersimpan
+            </span>
+            <span id="flow-accounts-count" class="text-[11px] text-slate-400">0 Akun</span>
+          </div>
+          <div id="flow-saved-accounts-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Step 1: Account Connection & Workspace URL -->
+        <div class="p-4 rounded-xl bg-studio-input border border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+              <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+              1. Tambah / Edit Akun & Workspace Google Flow
+            </span>
+            <a
+              href="https://labs.google/fx/tools/flow"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 underline"
+            >
+              <span>Login / Buka Google Flow</span>
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Email Akun Google (Flow / AI Pro / Ultra)</label>
+              <input
+                type="email"
+                id="flow-account-email"
+                placeholder="nama@gmail.com"
+                class="w-full rounded-xl bg-studio-surface border border-slate-700/80 focus:border-cyan-500 px-3 py-2 text-xs text-white outline-none"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">URL Proyek Google Flow (Opsional)</label>
+              <input
+                type="url"
+                id="flow-project-url"
+                placeholder="https://labs.google/fx/tools/flow/project/..."
+                class="w-full rounded-xl bg-studio-surface border border-slate-700/80 focus:border-cyan-500 px-3 py-2 text-xs text-white outline-none"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Target Model Generasi di Flow</label>
+              <select
+                id="flow-veo-model"
+                class="w-full rounded-xl bg-studio-surface border border-slate-700/80 focus:border-cyan-500 px-3 py-2 text-xs text-slate-100 outline-none"
+              >
+                <option value="Veo 3 (Ingredients to Video / Frames to Video)">Veo 3 — Frames / Ingredients to Video</option>
+                <option value="Veo 3 Fast (Text & Image to Video)">Veo 3 Fast — Quick Clip Generation</option>
+                <option value="Veo 2 (High Consistency Cinematic)">Veo 2 — High Consistency Cinematic</option>
+              </select>
+            </div>
+            <div class="flex items-end gap-2">
+              <button
+                type="button"
+                onclick="FlowIntegration.saveAccountConfig()"
+                class="flex-1 py-2 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
+              >
+                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                <span>Simpan & Aktifkan Akun</span>
+              </button>
+              <button
+                type="button"
+                onclick="FlowIntegration.disconnectAccount()"
+                class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
+                title="Nonaktifkan Akun Aktif"
+              >
+                Lepas
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Bulk Flow Production Actions -->
+        <div class="p-4 rounded-xl bg-studio-input border border-slate-800 space-y-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+            <i data-lucide="rocket" class="w-3.5 h-3.5"></i>
+            2. Aksi Cepat ke Google Flow Workspace
+          </span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button
+              type="button"
+              onclick="FlowIntegration.launchFlowWorkspace()"
+              class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-cyan-900/30 transition"
+            >
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>Buka Akun Flow Saya</span>
+            </button>
+            <button
+              type="button"
+              onclick="FlowIntegration.copyMasterFlowBatchPrompt()"
+              class="py-2.5 px-3 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+            >
+              <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+              <span>Salin Semua Shot Flow</span>
+            </button>
+            <button
+              type="button"
+              onclick="FlowIntegration.exportFlowIngredientsZip()"
+              class="py-2.5 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+            >
+              <i data-lucide="package-check" class="w-3.5 h-3.5"></i>
+              <span>Paket Ingredients (.ZIP)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Scene-by-Scene Flow Launcher Queue -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="list-video" class="w-3.5 h-3.5 text-cyan-400"></i>
+              3. Antrean Shot untuk Google Flow (1-Klik Salin & Buka Flow)
+            </span>
+            <span id="flow-queue-count" class="text-[11px] text-slate-400">0 Shot</span>
+          </div>
+          <div id="flow-shots-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: MULTI-DEVICE PROFILE & PROJECT SYNC (EXPORT / IMPORT)        -->
+  <!-- ===================================================================== -->
+  <div id="device-sync-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-studio-surface border border-indigo-500/30 rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-4 h-4 text-indigo-400"></i>
+          <span>Sinkronisasi Lintas Perangkat</span>
+        </h3>
+        <button type="button" onclick="UI.closeModal('device-sync-modal')" class="p-1 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Gunakan fitur ini untuk memindahkan <strong>Profil API Key</strong>, <strong>Daftar Akun Google Flow</strong>, dan <strong>Proyek Tersimpan</strong> antara HP, Tablet, maupun Laptop tanpa perlu mengetik ulang pengaturan.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-3.5 rounded-xl bg-studio-input border border-slate-800 flex flex-col justify-between space-y-3">
+          <div class="space-y-1">
+            <div class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+              <i data-lucide="download-cloud" class="w-4 h-4"></i>
+              <span>Ekspor Backup (.JSON)</span>
+            </div>
+            <p class="text-[11px] text-slate-400">
+              Unduh seluruh konfigurasi akun & proyek Anda untuk dibuka di perangkat lain.
+            </p>
+          </div>
+          <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+            <input type="checkbox" id="sync-include-keys" checked class="rounded border-slate-700 bg-studio-surface text-indigo-500" />
+            <span>Sertakan API Key pribadi</span>
+          </label>
+          <button
+            type="button"
+            onclick="DeviceSync.exportBackupFile()"
+            class="w-full py-2 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 text-xs font-bold transition"
+          >
+            Unduh File Backup
+          </button>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-studio-input border border-slate-800 flex flex-col justify-between space-y-3">
+          <div class="space-y-1">
+            <div class="text-xs font-bold text-indigo-300 flex items-center gap-1.5">
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+              <span>Impor dari Perangkat Lain</span>
+            </div>
+            <p class="text-[11px] text-slate-400">
+              Pilih file <code>.json</code> hasil ekspor dari perangkat Anda sebelumnya.
+            </p>
+          </div>
+          <input
+            type="file"
+            id="sync-import-file"
+            accept=".json,application/json"
+            onchange="DeviceSync.importBackupFile(event)"
+            class="hidden"
+          />
+          <button
+            type="button"
+            onclick="document.getElementById('sync-import-file').click()"
+            class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition"
+          >
+            Pilih File Backup (.JSON)
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1175,7 +1477,10 @@
     const CONFIG = {
       STORAGE_KEY: 'ai_story_studio_pro_projects_v2',
       CUSTOM_KEY_STORAGE: 'ai_story_studio_pro_custom_key',
-      TEXT_MODELS: ['gemini-3-flash-preview', 'gemini-2.5-flash'],
+      API_PROFILES_STORAGE: 'ai_story_studio_pro_api_profiles_v1',
+      FLOW_ACCOUNT_STORAGE: 'ai_story_studio_pro_flow_account_v1',
+      FLOW_ACCOUNTS_LIST_STORAGE: 'ai_story_studio_pro_flow_accounts_list_v1',
+      TEXT_MODELS: ['gemini-2.5-flash', 'gemini-2.5-flash-lite'],
       IMAGE_MODELS: ['gemini-2.5-flash-image', 'gemini-3-pro-image-preview'],
       TTS_MODEL: 'gemini-2.5-flash-preview-tts',
       SAMPLE_IDEAS: [
@@ -1554,44 +1859,181 @@
 
     /**
      * =========================================================================
-     * 3. GEMINI API CLIENT & KEY MANAGER
+     * 3. GEMINI API CLIENT & MULTI-PROFILE KEY MANAGER
      * =========================================================================
      */
     const ApiClient = {
+      getProfilesState() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(CONFIG.API_PROFILES_STORAGE) || 'null');
+          if (parsed && Array.isArray(parsed.profiles)) return parsed;
+        } catch (e) {}
+        const legacyKey = localStorage.getItem(CONFIG.CUSTOM_KEY_STORAGE) || '';
+        if (legacyKey) {
+          const migrated = {
+            activeId: 'api_default_user',
+            profiles: [{ id: 'api_default_user', label: 'API Key Utama', key: legacyKey }]
+          };
+          localStorage.setItem(CONFIG.API_PROFILES_STORAGE, JSON.stringify(migrated));
+          return migrated;
+        }
+        return { activeId: null, profiles: [] };
+      },
+
+      saveProfilesState(state) {
+        localStorage.setItem(CONFIG.API_PROFILES_STORAGE, JSON.stringify(state));
+        const active = state.profiles.find((p) => p.id === state.activeId);
+        if (active && active.key) {
+          localStorage.setItem(CONFIG.CUSTOM_KEY_STORAGE, active.key);
+        } else {
+          localStorage.removeItem(CONFIG.CUSTOM_KEY_STORAGE);
+        }
+      },
+
+      getActiveProfile() {
+        const state = this.getProfilesState();
+        return state.profiles.find((p) => p.id === state.activeId) || null;
+      },
+
       getEffectiveKey() {
-        return localStorage.getItem(CONFIG.CUSTOM_KEY_STORAGE) || '';
+        const active = this.getActiveProfile();
+        return active?.key || localStorage.getItem(CONFIG.CUSTOM_KEY_STORAGE) || '';
       },
 
       saveCustomKey() {
-        const val = document.getElementById('custom-api-key-input').value.trim();
-        if (val) {
-          localStorage.setItem(CONFIG.CUSTOM_KEY_STORAGE, val);
-          UI.showToast('API Key pribadi berhasil disimpan untuk sesi browser ini.', 'success');
-        } else {
-          localStorage.removeItem(CONFIG.CUSTOM_KEY_STORAGE);
-          UI.showToast('Menggunakan API Key bawaan sistem.', 'info');
+        const keyVal = document.getElementById('custom-api-key-input').value.trim();
+        const labelInput = document.getElementById('api-profile-label-input').value.trim();
+
+        if (!keyVal) {
+          this.clearCustomKey();
+          UI.closeModal('api-modal');
+          return;
         }
+
+        const state = this.getProfilesState();
+        const existingIdx = state.profiles.findIndex((p) => p.key === keyVal || (labelInput && p.label.toLowerCase() === labelInput.toLowerCase()));
+        const profileId = existingIdx >= 0 ? state.profiles[existingIdx].id : 'api_' + Date.now();
+        const profileLabel = labelInput || `Pengguna ${state.profiles.length + 1}`;
+
+        const entry = { id: profileId, label: profileLabel, key: keyVal };
+        if (existingIdx >= 0) {
+          state.profiles[existingIdx] = entry;
+        } else {
+          state.profiles.push(entry);
+        }
+        state.activeId = profileId;
+
+        this.saveProfilesState(state);
         UI.updateApiKeyBadge();
-        UI.closeModal('api-modal');
+        UI.renderApiProfilesList();
+        UI.showToast(`Profil API Key "${profileLabel}" disimpan & diaktifkan!`, 'success');
+      },
+
+      activateProfile(id) {
+        const state = this.getProfilesState();
+        const found = state.profiles.find((p) => p.id === id);
+        if (!found) return;
+        state.activeId = found.id;
+        this.saveProfilesState(state);
+        document.getElementById('api-profile-label-input').value = found.label;
+        document.getElementById('custom-api-key-input').value = found.key;
+        UI.updateApiKeyBadge();
+        UI.renderApiProfilesList();
+        UI.showToast(`Beralih ke API Key milik "${found.label}".`, 'success');
+      },
+
+      deleteProfile(id) {
+        const state = this.getProfilesState();
+        state.profiles = state.profiles.filter((p) => p.id !== id);
+        if (state.activeId === id) {
+          state.activeId = state.profiles[0]?.id || null;
+        }
+        this.saveProfilesState(state);
+        UI.updateApiKeyBadge();
+        UI.renderApiProfilesList();
+        UI.showToast('Profil API Key dihapus dari perangkat ini.', 'info');
       },
 
       clearCustomKey() {
-        localStorage.removeItem(CONFIG.CUSTOM_KEY_STORAGE);
+        const state = this.getProfilesState();
+        state.activeId = null;
+        this.saveProfilesState(state);
         document.getElementById('custom-api-key-input').value = '';
+        document.getElementById('api-profile-label-input').value = '';
         UI.updateApiKeyBadge();
-        UI.showToast('Kembali menggunakan kunci bawaan sistem.', 'info');
-        UI.closeModal('api-modal');
+        UI.renderApiProfilesList();
+        UI.showToast('Menggunakan API Key bawaan sistem.', 'info');
       },
 
-      async fetchWithBackoff(url, options, maxRetries = 4) {
+      async testApiKeyConnection() {
+        const inputKey = document.getElementById('custom-api-key-input').value.trim();
+        const keyToTest = inputKey || this.getEffectiveKey();
+        const btn = document.getElementById('btn-test-api-key');
+
+        if (!keyToTest) {
+          UI.showToast('Masukkan Gemini API Key terlebih dahulu untuk diuji.', 'error');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Menguji...</span>`;
+        lucide.createIcons();
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${keyToTest}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: 'Balas dengan satu kata: OK' }] }]
+            })
+          });
+          if (!res.ok) {
+            const errTxt = await res.text();
+            throw new Error(this.formatFriendlyApiError(res.status, errTxt));
+          }
+          UI.showToast('Koneksi Gemini API Key valid dan siap digunakan!', 'success');
+        } catch (err) {
+          UI.showToast(`Uji API Key gagal: ${err.message}`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="activity" class="w-3.5 h-3.5"></i><span>Tes Koneksi Key</span>`;
+          lucide.createIcons();
+        }
+      },
+
+      formatFriendlyApiError(status, rawText = '') {
+        let parsedMsg = rawText;
+        try {
+          const obj = JSON.parse(rawText);
+          parsedMsg = obj?.error?.message || rawText;
+        } catch (e) {}
+
+        if (status === 429 || /quota|RESOURCE_EXHAUSTED|rate limit/i.test(parsedMsg)) {
+          return 'Kuota API (429) habis/terbatas. Silakan gunakan API Key pribadi di menu API atau coba beberapa saat lagi.';
+        }
+        if (status === 400 && /API_KEY_INVALID|API key not valid/i.test(parsedMsg)) {
+          return 'API Key tidak valid. Periksa kembali kunci Anda di menu API.';
+        }
+        if (status === 403) {
+          return 'Akses ditolak (403). Pastikan API Key memiliki izin Gemini API.';
+        }
+        return parsedMsg.length > 140 ? parsedMsg.slice(0, 140) + '...' : parsedMsg || `HTTP Error ${status}`;
+      },
+
+      async fetchWithBackoff(url, options, maxRetries = 3) {
         let delay = 1000;
         for (let attempt = 0; attempt <= maxRetries; attempt++) {
           try {
             const response = await fetch(url, options);
-            if (response.status === 429 || response.status >= 500) {
+            if (response.status === 429) {
+              const errText = await response.text();
+              throw new Error(this.formatFriendlyApiError(429, errText));
+            }
+            if (response.status >= 500) {
               if (attempt === maxRetries) {
                 const errText = await response.text();
-                throw new Error(`Server sibuk (${response.status}): ${errText}`);
+                throw new Error(this.formatFriendlyApiError(response.status, errText));
               }
               await new Promise((r) => setTimeout(r, delay));
               delay *= 2;
@@ -1599,7 +2041,9 @@
             }
             return response;
           } catch (err) {
-            if (attempt === maxRetries) throw err;
+            if (attempt === maxRetries || /Kuota API|API Key tidak valid/i.test(err.message)) {
+              throw err;
+            }
             await new Promise((r) => setTimeout(r, delay));
             delay *= 2;
           }
@@ -1618,26 +2062,25 @@
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(payload)
             });
-
             const rawText = await res.text();
             let data = {};
-            if (rawText && rawText.trim()) {
+            if (rawText) {
               try {
                 data = JSON.parse(rawText);
               } catch (parseErr) {
-                throw new Error(`Respons tidak valid dari model ${model} (HTTP ${res.status}): ${rawText.slice(0, 140)}`);
+                throw new Error(`Respons server tidak valid (HTTP ${res.status}).`);
               }
-            } else if (!res.ok) {
-              throw new Error(`Server mengembalikan respons kosong (HTTP ${res.status}) pada model ${model}`);
             }
-
             if (!res.ok) {
-              throw new Error(data?.error?.message || `Gagal memanggil model ${model} (HTTP ${res.status})`);
+              throw new Error(this.formatFriendlyApiError(res.status, rawText));
             }
             return data;
           } catch (err) {
             lastError = err;
             console.warn(`Fallback dari model ${model}:`, err.message);
+            if (/API Key tidak valid/i.test(err.message)) {
+              break;
+            }
           }
         }
         throw lastError || new Error('Semua model AI gagal merespons.');
@@ -1705,11 +2148,11 @@ Aturan Wajib:
 5. Buat 'characterBible' dalam Bahasa Inggris yang mendeskripsikan penampilan fisik, pakaian, dan gaya visual karakter/subjek utama agar konsisten di semua scene.
 6. Buat 'voiceAnchor' dalam Bahasa Indonesia (1 kalimat singkat) yang mendeskripsikan karakteristik vokal narator yang paling cocok dengan suasana naskah pengguna agar suara Voice-Over konsisten dari awal sampai akhir.
 7. Untuk SETIAP scene, pecah 'narration' scene tersebut menjadi TEPAT 3 VISUAL berurutan di dalam array 'visuals' (Visual 1: Awal narasi scene, Visual 2: Inti narasi scene, Visual 3: Akhir narasi scene):
-   - 'visualNumber': 1, 2, dan 3.
-   - 'narrationCue': Kutipan bagian kalimat dari 'narration' scene tersebut yang diilustrasikan oleh visual ini.
-   - 'cameraDirection': Teknik pengambilan gambar bervariasi antar 3 visual (contoh: Visual 1 Wide Establishing Shot, Visual 2 Medium Shot, Visual 3 Close-Up Detail).
-   - 'imagePrompt': Prompt gambar detail dalam Bahasa Inggris yang menggambarkan 'narrationCue' secara spesifik + menyertakan deskripsi karakter dari characterBible + style "${visualStyle}", tanpa teks/tulisan/watermark di dalam gambar.
-   - 'videoPromptVeo': Prompt gerakan kamera dan aksi sinematik dalam Bahasa Inggris khusus untuk Google Veo / Google Flow.`;
+  - 'visualNumber': 1, 2, dan 3.
+  - 'narrationCue': Kutipan bagian kalimat dari 'narration' scene tersebut yang diilustrasikan oleh visual ini.
+  - 'cameraDirection': Teknik pengambilan gambar bervariasi antar 3 visual (contoh: Visual 1 Wide Establishing Shot, Visual 2 Medium Shot, Visual 3 Close-Up Detail).
+  - 'imagePrompt': Prompt gambar detail dalam Bahasa Inggris yang menggambarkan 'narrationCue' secara spesifik + menyertakan deskripsi karakter dari characterBible + style "${visualStyle}", tanpa teks/tulisan/watermark di dalam gambar.
+  - 'videoPromptVeo': Prompt gerakan kamera dan aksi sinematik dalam Bahasa Inggris khusus untuk Google Veo / Google Flow.`;
 
           userPrompt = `Bagi naskah manual berikut menjadi segmen scene dan 3 visual per scene:
 - Platform: ${platform} (Rasio ${aspectRatio})
@@ -1738,11 +2181,11 @@ Aturan Wajib:
 3. Buat 'characterBible' dalam Bahasa Inggris yang mendeskripsikan penampilan fisik, pakaian, dan gaya visual karakter utama agar konsisten di semua scene.
 4. Buat 'voiceAnchor' dalam Bahasa Indonesia (1 kalimat singkat) yang mendeskripsikan karakteristik vokal narator (register nada, kestabilan emosi, artikulasi) agar suara Voice-Over tetap konsisten dari Scene 1 sampai akhir.
 5. Untuk SETIAP scene, pecah narasinya menjadi TEPAT 3 VISUAL berurutan di dalam array 'visuals' (Visual 1: Awal narasi scene, Visual 2: Tengah/Inti narasi scene, Visual 3: Akhir/Penutup narasi scene):
-   - 'visualNumber': 1, 2, dan 3.
-   - 'narrationCue': Kutipan bagian kalimat dari 'narration' scene tersebut yang diilustrasikan oleh visual ini (gabungan 3 narrationCue mencakup seluruh narasi scene).
-   - 'cameraDirection': Teknik pengambilan gambar bervariasi antar 3 visual (contoh: Visual 1 Wide Establishing Shot, Visual 2 Medium Action Shot, Visual 3 Dramatic Close-Up).
-   - 'imagePrompt': Prompt gambar detail dalam Bahasa Inggris yang menggambarkan 'narrationCue' secara spesifik + menyertakan deskripsi karakter dari characterBible + style "${visualStyle}", tanpa teks/tulisan/watermark di dalam gambar.
-   - 'videoPromptVeo': Prompt gerakan kamera dan aksi sinematik dalam Bahasa Inggris khusus untuk Google Veo / Google Flow.`;
+  - 'visualNumber': 1, 2, dan 3.
+  - 'narrationCue': Kutipan bagian kalimat dari 'narration' scene tersebut yang diilustrasikan oleh visual ini (gabungan 3 narrationCue mencakup seluruh narasi scene).
+  - 'cameraDirection': Teknik pengambilan gambar bervariasi antar 3 visual (contoh: Visual 1 Wide Establishing Shot, Visual 2 Medium Action Shot, Visual 3 Dramatic Close-Up).
+  - 'imagePrompt': Prompt gambar detail dalam Bahasa Inggris yang menggambarkan 'narrationCue' secara spesifik + menyertakan deskripsi karakter dari characterBible + style "${visualStyle}", tanpa teks/tulisan/watermark di dalam gambar.
+  - 'videoPromptVeo': Prompt gerakan kamera dan aksi sinematik dalam Bahasa Inggris khusus untuk Google Veo / Google Flow.`;
 
           userPrompt = `Buat paket produksi video lengkap (dengan pembagian 3 visual per scene sesuai narasi) untuk:
 - Topik/Ide: ${topic}
@@ -1753,6 +2196,7 @@ Aturan Wajib:
         }
 
         UI.setGeneratingScriptState(true);
+        UI.switchMobilePane('studio');
 
         const payload = {
           contents: [{ parts: [{ text: userPrompt }] }],
@@ -1892,7 +2336,7 @@ Aturan Wajib:
           UI.showToast(`Scene ${scene.sceneNumber} • Visual ${visual.visualNumber} selesai dirender!`, 'success');
         } catch (err) {
           console.error(err);
-          UI.showToast(`Gagal Scene ${scene.sceneNumber} Visual ${visual.visualNumber}: ${err.message}`, 'error');
+          UI.showToast(`Gagal Scene ${scene.sceneNumber} V${visual.visualNumber}: ${err.message}`, 'error');
         } finally {
           visual.isGeneratingImage = false;
           if (skipFullRerender) {
@@ -2058,15 +2502,15 @@ Aturan Wajib:
 
         const rawText = await res.text();
         let result = {};
-        if (rawText && rawText.trim()) {
+        if (rawText) {
           try {
             result = JSON.parse(rawText);
-          } catch (parseErr) {
-            throw new Error(`Respons TTS tidak valid (HTTP ${res.status})`);
+          } catch (e) {
+            throw new Error(`Respons TTS tidak valid (HTTP ${res.status}).`);
           }
         }
         if (!res.ok) {
-          throw new Error(result?.error?.message || `Gagal memanggil Gemini TTS (HTTP ${res.status}).`);
+          throw new Error(ApiClient.formatFriendlyApiError(res.status, rawText));
         }
 
         const part = result?.candidates?.[0]?.content?.parts?.[0];
@@ -2489,11 +2933,9 @@ Aturan Wajib:
         const folderName = Utils.slugify(proj.mainTitle || 'AI_STORY_PROJECT');
         const root = zip.folder(folderName);
 
-        // 1. SCRIPT
         const fullScript = proj.scenes.map((s) => `[SCENE ${s.sceneNumber} | ${s.timecode}]\n${s.narration}`).join('\n\n');
         root.folder('SCRIPT').file('full_script.txt', `${proj.mainTitle}\n\n${fullScript}`);
 
-        // 2. SCENES JSON
         root.folder('SCENES').file(
           'scenes_timeline.json',
           JSON.stringify(
@@ -2506,7 +2948,6 @@ Aturan Wajib:
           )
         );
 
-        // 3. PROMPTS (3 visuals per scene)
         const imgPrompts = proj.scenes
           .map((s) =>
             s.visuals
@@ -2524,12 +2965,10 @@ Aturan Wajib:
         root.folder('IMAGE_PROMPTS').file('image_prompts_urut.txt', imgPrompts);
         root.folder('VIDEO_PROMPTS').file('veo_flow_prompts_urut.txt', vidPrompts);
 
-        // 4. CHARACTER & VOICE BIBLE
         const voiceCfg = ProjectState.getVoiceConfig();
         const bibleContent = `=== CHARACTER & VISUAL BIBLE ===\n${proj.characterBible}\n\n=== VOICE-OVER CONSISTENCY LOCK ===\nVoice Character: ${voiceCfg.voiceName}\nStyle: ${voiceCfg.voiceStyle}\nPace: ${voiceCfg.voicePace}\nAcoustic Anchor: ${voiceCfg.voiceAnchor}`;
         root.folder('CHARACTERS').file('production_bible.txt', bibleContent);
 
-        // 5. IMAGES (3 visuals per scene)
         const imgFolder = root.folder('IMAGES');
         proj.scenes.forEach((s) => {
           s.visuals.forEach((v) => {
@@ -2544,7 +2983,6 @@ Aturan Wajib:
           });
         });
 
-        // 6. VOICE OVER
         const voFolder = root.folder('VOICE_OVER');
         if (proj.fullAudioUrl) {
           try {
@@ -2561,7 +2999,6 @@ Aturan Wajib:
           }
         }
 
-        // 7. ANIMATED VIDEO CLIPS
         const hasRenderedClips = proj.scenes.some((s) => s.visuals.some((v) => v.animatedVideoUrl));
         if (hasRenderedClips) {
           const clipFolder = root.folder('ANIMATED_CLIPS');
@@ -2596,7 +3033,7 @@ Aturan Wajib:
      */
     const PrompterEngine = {
       intervalId: null,
-      fontSize: 32,
+      fontSize: 28,
 
       open() {
         const proj = ProjectState.currentProject;
@@ -2728,6 +3165,7 @@ Aturan Wajib:
         document.getElementById('platform-select').value = found.platform;
 
         UI.renderProjectResult();
+        UI.switchMobilePane('studio');
         UI.closeModal('projects-modal');
         UI.showToast('Proyek berhasil dimuat!', 'success');
       },
@@ -2746,29 +3184,35 @@ Aturan Wajib:
      * =========================================================================
      */
     const UI = {
-      activeMobileTab: 'brief',
+      activeMobilePane: 'brief',
 
-      switchMobileTab(tab) {
-        this.activeMobileTab = tab === 'studio' ? 'studio' : 'brief';
-        const briefPane = document.getElementById('pane-brief');
-        const studioPane = document.getElementById('pane-studio');
-        const navBrief = document.getElementById('mobile-nav-brief');
-        const navStudio = document.getElementById('mobile-nav-studio');
+      switchMobilePane(pane) {
+        this.activeMobilePane = pane === 'studio' ? 'studio' : 'brief';
+        const briefEl = document.getElementById('pane-brief');
+        const studioEl = document.getElementById('pane-studio');
+        const tabBrief = document.getElementById('mobile-tab-brief');
+        const tabStudio = document.getElementById('mobile-tab-studio');
 
-        if (!briefPane || !studioPane || !navBrief || !navStudio) return;
+        if (!briefEl || !studioEl) return;
 
-        if (this.activeMobileTab === 'studio') {
-          briefPane.classList.add('hidden', 'lg:block');
-          studioPane.classList.remove('hidden');
-
-          navStudio.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/25';
-          navBrief.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-studio-surface border border-slate-800 text-slate-300';
+        if (this.activeMobilePane === 'studio') {
+          briefEl.classList.add('hidden', 'lg:block');
+          studioEl.classList.remove('hidden');
+          if (tabStudio) {
+            tabStudio.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-indigo-600 text-white shadow-md shadow-indigo-600/30';
+          }
+          if (tabBrief) {
+            tabBrief.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-studio-card text-slate-300 border border-slate-800';
+          }
         } else {
-          studioPane.classList.add('hidden', 'lg:block');
-          briefPane.classList.remove('hidden');
-
-          navBrief.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/25';
-          navStudio.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-studio-surface border border-slate-800 text-slate-300';
+          studioEl.classList.add('hidden', 'lg:block');
+          briefEl.classList.remove('hidden');
+          if (tabBrief) {
+            tabBrief.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-indigo-600 text-white shadow-md shadow-indigo-600/30';
+          }
+          if (tabStudio) {
+            tabStudio.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-studio-card text-slate-300 border border-slate-800';
+          }
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
@@ -2786,16 +3230,16 @@ Aturan Wajib:
         const generateLabel = document.getElementById('btn-generate-label');
 
         if (isManual) {
-          tabManual.className = 'py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition bg-indigo-600 text-white shadow-sm';
-          tabIdea.className = 'py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-400 hover:text-slate-200';
+          tabManual.className = 'py-2.5 sm:py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition bg-indigo-600 text-white shadow-sm';
+          tabIdea.className = 'py-2.5 sm:py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-400 hover:text-slate-200';
           ideaFields.classList.add('hidden');
           ideaToneFields.classList.add('hidden');
           manualFields.classList.remove('hidden');
           if (sampleBtn) sampleBtn.textContent = 'Contoh Naskah';
           if (generateLabel) generateLabel.textContent = 'Bagi Naskah Jadi Scene & Visual!';
         } else {
-          tabIdea.className = 'py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition bg-indigo-600 text-white shadow-sm';
-          tabManual.className = 'py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-400 hover:text-slate-200';
+          tabIdea.className = 'py-2.5 sm:py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition bg-indigo-600 text-white shadow-sm';
+          tabManual.className = 'py-2.5 sm:py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-400 hover:text-slate-200';
           ideaFields.classList.remove('hidden');
           ideaToneFields.classList.remove('hidden');
           manualFields.classList.add('hidden');
@@ -2826,9 +3270,9 @@ Aturan Wajib:
         document.querySelectorAll('.dur-btn').forEach((btn) => {
           const btnMin = Number(btn.getAttribute('data-min'));
           if (btnMin === minutes) {
-            btn.className = 'dur-btn py-1.5 rounded-lg text-[11px] font-semibold border transition bg-indigo-600/25 border-indigo-500 text-indigo-200';
+            btn.className = 'dur-btn py-2 sm:py-1.5 rounded-lg text-[11px] font-semibold border transition bg-indigo-600/25 border-indigo-500 text-indigo-200';
           } else {
-            btn.className = 'dur-btn py-1.5 rounded-lg text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200';
+            btn.className = 'dur-btn py-2 sm:py-1.5 rounded-lg text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200';
           }
         });
       },
@@ -2868,9 +3312,6 @@ Aturan Wajib:
           label.textContent = isManual
             ? 'AI Sedang Membagi Naskah per Scene...'
             : 'Sedang Meracik Naskah & Visual...';
-          if (window.innerWidth < 1024) {
-            this.switchMobileTab('studio');
-          }
           document.getElementById('empty-state').classList.add('hidden');
           document.getElementById('result-content').classList.add('hidden');
           document.getElementById('loading-state').classList.remove('hidden');
@@ -2896,20 +3337,68 @@ Aturan Wajib:
       },
 
       updateApiKeyBadge() {
+        const activeProfile = ApiClient.getActiveProfile();
         const customKey = ApiClient.getEffectiveKey();
         const btn = document.getElementById('api-key-btn');
         const label = document.getElementById('api-key-status-label');
         const icon = document.getElementById('api-lock-icon');
+        const activeBadge = document.getElementById('api-active-profile-badge');
 
         if (customKey) {
           btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition';
-          label.textContent = 'Key Aktif';
+          const shortName = activeProfile?.label ? activeProfile.label.slice(0, 12) : 'Key Pribadi';
+          label.textContent = shortName;
           icon.setAttribute('data-lucide', 'unlock');
+          if (activeBadge) activeBadge.textContent = `Aktif: ${activeProfile?.label || 'Key Pribadi'}`;
         } else {
           btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-rose-950/35 hover:bg-rose-900/45 border border-rose-500/30 text-rose-300 text-xs font-semibold transition';
           label.textContent = 'API';
           icon.setAttribute('data-lucide', 'lock');
+          if (activeBadge) activeBadge.textContent = 'Mode: Default / Bawaan';
         }
+        lucide.createIcons();
+      },
+
+      renderApiProfilesList() {
+        const listEl = document.getElementById('api-profiles-list');
+        if (!listEl) return;
+        const state = ApiClient.getProfilesState();
+        if (state.profiles.length === 0) {
+          listEl.innerHTML = `<div class="text-[11px] text-slate-400 p-2.5 rounded-xl bg-studio-input border border-slate-800/80 text-center">Belum ada profil API Key pribadi tersimpan.</div>`;
+          return;
+        }
+        listEl.innerHTML = state.profiles
+          .map((prof) => {
+            const isActive = prof.id === state.activeId;
+            const masked = prof.key.length > 10 ? `${prof.key.slice(0, 6)}••••${prof.key.slice(-4)}` : '••••••';
+            return `
+              <div
+                onclick="ApiClient.activateProfile('${prof.id}')"
+                class="cursor-pointer p-2.5 rounded-xl border flex items-center justify-between gap-2 transition ${
+                  isActive
+                    ? 'bg-emerald-950/30 border-emerald-500/45 text-emerald-100'
+                    : 'bg-studio-input border-slate-800 text-slate-300 hover:border-slate-700'
+                }"
+              >
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-slate-600'}"></span>
+                    <span class="text-xs font-bold truncate">${Utils.escapeHtml(prof.label)}</span>
+                  </div>
+                  <div class="text-[10px] font-mono text-slate-400 pl-3.5">${masked}</div>
+                </div>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); ApiClient.deleteProfile('${prof.id}')"
+                  class="p-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/70 text-rose-300 transition shrink-0"
+                  title="Hapus Profil"
+                >
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            `;
+          })
+          .join('');
         lucide.createIcons();
       },
 
@@ -2944,7 +3433,10 @@ Aturan Wajib:
       },
 
       openApiModal() {
+        const active = ApiClient.getActiveProfile();
+        document.getElementById('api-profile-label-input').value = active?.label || '';
         document.getElementById('custom-api-key-input').value = ApiClient.getEffectiveKey();
+        this.renderApiProfilesList();
         document.getElementById('api-modal').classList.remove('hidden');
       },
 
@@ -2964,8 +3456,8 @@ Aturan Wajib:
                   <p class="text-[11px] text-slate-400 mt-0.5">${p.scenes.length} Scene • ${p.durationMin} Menit • ${Utils.escapeHtml(p.platform)}</p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="StorageManager.loadProject('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Buka</button>
-                  <button type="button" onclick="StorageManager.deleteProject('${p.id}')" class="p-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 transition" title="Hapus Proyek">
+                  <button type="button" onclick="StorageManager.loadProject('${p.id}')" class="px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Buka</button>
+                  <button type="button" onclick="StorageManager.deleteProject('${p.id}')" class="p-2 sm:p-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 transition" title="Hapus Proyek">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
@@ -2983,7 +3475,7 @@ Aturan Wajib:
         const btnLabel = document.getElementById('lightbox-motion-btn-label');
 
         imgEl.src = imageUrl;
-        imgEl.className = 'max-h-[78vh] w-auto object-contain transition-transform';
+        imgEl.className = 'max-h-[75vh] w-auto object-contain transition-transform';
         document.getElementById('lightbox-caption').textContent = caption;
 
         const effectiveMotion = motionId && motionId !== 'none' ? motionId : 'zoom-in';
@@ -3027,19 +3519,37 @@ Aturan Wajib:
 
       showToast(message, type = 'info') {
         const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        while (container.children.length >= 2) {
+          container.removeChild(container.firstChild);
+        }
+
+        const cleanMsg = String(message || '')
+          .replace(/\{[\s\S]*\}/g, '')
+          .replace(/https?:\/\/\S+/g, '')
+          .trim();
+        const displayMsg = cleanMsg.length > 150 ? cleanMsg.slice(0, 147) + '...' : cleanMsg || String(message).slice(0, 147);
+
         const toast = document.createElement('div');
         const colors = {
-          success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-          error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
-          info: 'bg-slate-900/95 border-indigo-500/50 text-slate-200'
+          success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+          error: 'bg-rose-950/95 border-rose-500/50 text-rose-100',
+          info: 'bg-slate-900/95 border-indigo-500/50 text-slate-100'
         };
-        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
-        toast.innerHTML = `<span>${Utils.escapeHtml(message)}</span>`;
+        toast.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border shadow-2xl backdrop-blur-md text-xs font-medium flex items-start justify-between gap-2.5 transition-all duration-200 ${colors[type] || colors.info}`;
+        toast.innerHTML = `
+          <span class="leading-snug break-words line-clamp-3 flex-1">${Utils.escapeHtml(displayMsg)}</span>
+          <button type="button" onclick="this.parentElement.remove()" class="shrink-0 text-current opacity-70 hover:opacity-100 p-0.5 leading-none font-bold" aria-label="Tutup">✕</button>
+        `;
         container.appendChild(toast);
+
+        const autoCloseMs = type === 'error' ? 4500 : 3200;
         setTimeout(() => {
+          if (!toast.parentElement) return;
           toast.style.opacity = '0';
-          setTimeout(() => toast.remove(), 300);
-        }, 3500);
+          setTimeout(() => toast.remove(), 250);
+        }, autoCloseMs);
       },
 
       buildSceneCardHtml(scene, index, totalScenes, aspectRatio) {
@@ -3086,7 +3596,7 @@ Aturan Wajib:
                     <textarea
                       rows="2"
                       onchange="ProjectState.updateVisualField(${index}, ${vIdx}, 'narrationCue', this.value)"
-                      class="w-full bg-transparent text-[11px] text-amber-100/90 leading-snug outline-none resize-none"
+                      class="w-full bg-transparent text-xs sm:text-[11px] text-amber-100/90 leading-snug outline-none resize-none"
                     >${Utils.escapeHtml(visual.narrationCue)}</textarea>
                   </div>
 
@@ -3113,22 +3623,22 @@ Aturan Wajib:
                                   </span>`
                                : ''
                            }
-                           <div class="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+                           <div class="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition">
                              <button
                                type="button"
                                onclick="ProjectState.toggleVisualMotionPreview(${index}, ${vIdx})"
-                               class="p-1 rounded-md bg-black/75 hover:bg-black text-purple-300 transition"
+                               class="p-1.5 sm:p-1 rounded-md bg-black/75 hover:bg-black text-purple-300 transition"
                                title="${visual.isPlayingMotion ? 'Jeda Animasi' : 'Putar Animasi'}"
                              >
-                               <i data-lucide="${visual.isPlayingMotion ? 'pause' : 'play'}" class="w-3 h-3"></i>
+                               <i data-lucide="${visual.isPlayingMotion ? 'pause' : 'play'}" class="w-3.5 h-3.5 sm:w-3 sm:h-3"></i>
                              </button>
                              <button
                                type="button"
                                onclick="UI.openLightbox('${visual.imageUrl}', 'Scene ${scene.sceneNumber} • Visual ${visual.visualNumber}/3', '${currentMotionId}')"
-                               class="p-1 rounded-md bg-black/75 hover:bg-black text-white transition"
+                               class="p-1.5 sm:p-1 rounded-md bg-black/75 hover:bg-black text-white transition"
                                title="Perbesar Visual"
                              >
-                               <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                               <i data-lucide="maximize-2" class="w-3.5 h-3.5 sm:w-3 sm:h-3"></i>
                              </button>
                            </div>`
                         : `<div class="py-8 px-3 text-center space-y-1">
@@ -3148,7 +3658,7 @@ Aturan Wajib:
                       <button
                         type="button"
                         onclick="ProjectState.setVisualMotion(${index}, ${vIdx}, '${currentMotionId}', true)"
-                        class="text-[9px] text-emerald-400 hover:text-emerald-300 font-semibold transition"
+                        class="text-[10px] sm:text-[9px] text-emerald-400 hover:text-emerald-300 font-semibold transition"
                         title="Sisipkan efek gerak kamera ini ke Prompt Veo"
                       >
                         +Veo
@@ -3157,7 +3667,7 @@ Aturan Wajib:
                     <div class="flex items-center gap-1">
                       <select
                         onchange="ProjectState.setVisualMotion(${index}, ${vIdx}, this.value, false)"
-                        class="flex-1 min-w-0 rounded-md bg-studio-surface border border-slate-700/80 focus:border-purple-500 px-1.5 py-1 text-[10px] text-slate-100 outline-none"
+                        class="flex-1 min-w-0 rounded-md bg-studio-surface border border-slate-700/80 focus:border-purple-500 px-1.5 py-1.5 sm:py-1 text-xs sm:text-[10px] text-slate-100 outline-none"
                       >
                         ${motionOptionsHtml}
                       </select>
@@ -3165,16 +3675,16 @@ Aturan Wajib:
                         type="button"
                         onclick="ProjectState.toggleVisualMotionPreview(${index}, ${vIdx})"
                         ${!visual.imageUrl ? 'disabled' : ''}
-                        class="p-1 rounded-md bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-purple-200 disabled:opacity-40 transition"
+                        class="p-1.5 sm:p-1 rounded-md bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-purple-200 disabled:opacity-40 transition"
                         title="Play/Pause Preview Animasi"
                       >
-                        <i data-lucide="${visual.isPlayingMotion ? 'pause' : 'play'}" class="w-3 h-3"></i>
+                        <i data-lucide="${visual.isPlayingMotion ? 'pause' : 'play'}" class="w-3.5 h-3.5 sm:w-3 sm:h-3"></i>
                       </button>
                       <button
                         type="button"
                         onclick="MediaEngine.renderVisualMotionVideo(${index}, ${vIdx})"
                         ${!visual.imageUrl || visual.isRenderingVideo ? 'disabled' : ''}
-                        class="px-2 py-1 rounded-md bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-200 text-[10px] font-semibold flex items-center gap-1 disabled:opacity-40 transition shrink-0"
+                        class="px-2 py-1.5 sm:py-1 rounded-md bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-200 text-[10px] font-semibold flex items-center gap-1 disabled:opacity-40 transition shrink-0"
                         title="Render & Unduh Klip Video (.WEBM)"
                       >
                         <i data-lucide="${visual.isRenderingVideo ? 'loader-2' : 'clapperboard'}" class="w-3 h-3 ${visual.isRenderingVideo ? 'animate-spin' : ''}"></i>
@@ -3188,28 +3698,33 @@ Aturan Wajib:
                     <div>
                       <div class="flex items-center justify-between mb-0.5">
                         <span class="text-[9px] font-bold uppercase tracking-wider text-purple-400">🖼️ Prompt Gambar</span>
-                        <button type="button" onclick="ExportEngine.copyVisualField(${index}, ${vIdx}, 'imagePrompt')" class="text-[9px] text-slate-400 hover:text-white flex items-center gap-0.5">
+                        <button type="button" onclick="ExportEngine.copyVisualField(${index}, ${vIdx}, 'imagePrompt')" class="text-[10px] sm:text-[9px] text-slate-400 hover:text-white flex items-center gap-0.5">
                           <i data-lucide="copy" class="w-2.5 h-2.5"></i> Salin
                         </button>
                       </div>
                       <textarea
                         rows="2"
                         onchange="ProjectState.updateVisualField(${index}, ${vIdx}, 'imagePrompt', this.value)"
-                        class="w-full rounded-lg bg-studio-input border border-slate-800 focus:border-purple-500/50 p-2 text-[11px] text-slate-300 leading-snug outline-none"
+                        class="w-full rounded-lg bg-studio-input border border-slate-800 focus:border-purple-500/50 p-2 text-xs sm:text-[11px] text-slate-300 leading-snug outline-none"
                       >${Utils.escapeHtml(visual.imagePrompt)}</textarea>
                     </div>
 
                     <div>
                       <div class="flex items-center justify-between mb-0.5">
                         <span class="text-[9px] font-bold uppercase tracking-wider text-emerald-400">🎬 Prompt Veo / Flow</span>
-                        <button type="button" onclick="ExportEngine.copyVisualField(${index}, ${vIdx}, 'videoPromptVeo')" class="text-[9px] text-slate-400 hover:text-white flex items-center gap-0.5">
-                          <i data-lucide="copy" class="w-2.5 h-2.5"></i> Salin
-                        </button>
+                        <div class="flex items-center gap-2">
+                          <button type="button" onclick="FlowIntegration.sendShotToFlow(${index}, ${vIdx})" class="text-[10px] sm:text-[9px] text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-0.5" title="Salin Prompt & Buka Google Flow">
+                            <i data-lucide="workflow" class="w-2.5 h-2.5"></i> Flow
+                          </button>
+                          <button type="button" onclick="ExportEngine.copyVisualField(${index}, ${vIdx}, 'videoPromptVeo')" class="text-[10px] sm:text-[9px] text-slate-400 hover:text-white flex items-center gap-0.5">
+                            <i data-lucide="copy" class="w-2.5 h-2.5"></i> Salin
+                          </button>
+                        </div>
                       </div>
                       <textarea
                         rows="2"
                         onchange="ProjectState.updateVisualField(${index}, ${vIdx}, 'videoPromptVeo', this.value)"
-                        class="w-full rounded-lg bg-studio-input border border-slate-800 focus:border-emerald-500/50 p-2 text-[11px] text-slate-300 leading-snug outline-none"
+                        class="w-full rounded-lg bg-studio-input border border-slate-800 focus:border-emerald-500/50 p-2 text-xs sm:text-[11px] text-slate-300 leading-snug outline-none"
                       >${Utils.escapeHtml(visual.videoPromptVeo)}</textarea>
                     </div>
                   </div>
@@ -3221,14 +3736,22 @@ Aturan Wajib:
                     type="button"
                     onclick="MediaEngine.generateSceneVisualImage(${index}, ${vIdx}, true)"
                     ${visual.isGeneratingImage ? 'disabled' : ''}
-                    class="flex-1 py-1.5 px-2.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-[11px] font-semibold flex items-center justify-center gap-1 transition disabled:opacity-50"
+                    class="flex-1 py-2 sm:py-1.5 px-2.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-[11px] font-semibold flex items-center justify-center gap-1 transition disabled:opacity-50"
                   >
                     <i data-lucide="sparkles" class="w-3 h-3"></i>
                     <span>${visual.imageUrl ? `Regenerate V${visual.visualNumber}` : `Generate Visual ${visual.visualNumber}`}</span>
                   </button>
+                  <button
+                    type="button"
+                    onclick="FlowIntegration.sendShotToFlow(${index}, ${vIdx})"
+                    class="p-2 sm:p-1.5 rounded-lg bg-cyan-950/60 hover:bg-cyan-900/70 border border-cyan-500/35 text-cyan-300 transition shrink-0"
+                    title="Kirim Shot Ini ke Google Flow"
+                  >
+                    <i data-lucide="workflow" class="w-3.5 h-3.5"></i>
+                  </button>
                   ${
                     visual.imageUrl
-                      ? `<a href="${visual.imageUrl}" download="Scene_${scene.sceneNumber}_Visual_${visual.visualNumber}.png" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Unduh Gambar (.PNG)">
+                      ? `<a href="${visual.imageUrl}" download="Scene_${scene.sceneNumber}_Visual_${visual.visualNumber}.png" class="p-2 sm:p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition shrink-0" title="Unduh Gambar (.PNG)">
                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
                          </a>`
                       : ''
@@ -3250,14 +3773,14 @@ Aturan Wajib:
                 type="text"
                 value="${Utils.escapeHtml(scene.timecode)}"
                 onchange="ProjectState.updateSceneField(${index}, 'timecode', this.value)"
-                class="w-28 px-2 py-0.5 rounded bg-slate-900 border border-slate-800 focus:border-indigo-500 text-slate-300 font-mono text-[11px] outline-none"
+                class="w-28 px-2 py-1 sm:py-0.5 rounded bg-slate-900 border border-slate-800 focus:border-indigo-500 text-slate-300 font-mono text-xs sm:text-[11px] outline-none"
                 title="Edit Timecode"
               />
               <input
                 type="text"
                 value="${Utils.escapeHtml(scene.sceneTitle)}"
                 onchange="ProjectState.updateSceneField(${index}, 'sceneTitle', this.value)"
-                class="min-w-[140px] flex-1 bg-transparent text-xs sm:text-sm font-bold text-white border-b border-transparent focus:border-indigo-500 outline-none"
+                class="min-w-[140px] flex-1 bg-transparent text-sm font-bold text-white border-b border-transparent focus:border-indigo-500 outline-none"
                 title="Edit Judul Scene"
               />
             </div>
@@ -3271,7 +3794,7 @@ Aturan Wajib:
                 class="p-2 sm:p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 disabled:opacity-30 text-slate-300 transition"
                 title="Geser Scene ke Atas"
               >
-                <i data-lucide="arrow-up" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+                <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
               </button>
               <button
                 type="button"
@@ -3280,7 +3803,7 @@ Aturan Wajib:
                 class="p-2 sm:p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 disabled:opacity-30 text-slate-300 transition"
                 title="Geser Scene ke Bawah"
               >
-                <i data-lucide="arrow-down" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+                <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
               </button>
               <button
                 type="button"
@@ -3288,7 +3811,7 @@ Aturan Wajib:
                 class="p-2 sm:p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition"
                 title="Pecah Scene (Split)"
               >
-                <i data-lucide="scissors" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+                <i data-lucide="scissors" class="w-3.5 h-3.5"></i>
               </button>
               <button
                 type="button"
@@ -3296,14 +3819,14 @@ Aturan Wajib:
                 class="p-2 sm:p-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 transition"
                 title="Hapus Scene"
               >
-                <i data-lucide="trash-2" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
           </div>
 
           <!-- Scene Master Narration & Voice-Over -->
           <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center justify-between">
               <label class="text-[11px] font-bold uppercase tracking-wider text-amber-400">
                 🎙️ Naskah Voice-Over Scene ${scene.sceneNumber}
               </label>
@@ -3311,31 +3834,31 @@ Aturan Wajib:
                 type="button"
                 onclick="MediaEngine.generateSceneVoice(${index}, true)"
                 ${scene.isGeneratingAudio ? 'disabled' : ''}
-                class="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-0 sm:py-0 rounded-lg bg-blue-500/15 sm:bg-transparent text-xs sm:text-[11px] font-semibold text-blue-400 hover:text-blue-300 disabled:opacity-50 transition"
+                class="inline-flex items-center gap-1 text-xs sm:text-[11px] font-semibold text-blue-400 hover:text-blue-300 disabled:opacity-50 transition py-1"
               >
                 <i data-lucide="volume-2" class="w-3.5 h-3.5 sm:w-3 sm:h-3"></i>
-                <span>${scene.isGeneratingAudio ? 'Merekam VO...' : 'Generate VO'}</span>
+                <span>${scene.isGeneratingAudio ? 'Merekam VO...' : 'Generate VO Scene'}</span>
               </button>
             </div>
             <textarea
-              rows="3"
+              rows="2"
               onchange="ProjectState.updateSceneField(${index}, 'narration', this.value)"
               class="w-full rounded-xl bg-studio-surface border border-slate-800 focus:border-amber-500/50 p-3 text-sm text-slate-100 leading-relaxed outline-none"
             >${Utils.escapeHtml(scene.narration)}</textarea>
             ${
               scene.audioUrl
-                ? `<div class="p-2 rounded-lg bg-slate-900/90 border ${isVoiceMatched ? 'border-slate-800' : 'border-amber-500/40'} flex items-center gap-2">
+                ? `<div class="p-2 rounded-lg bg-slate-900/90 border ${isVoiceMatched ? 'border-slate-800' : 'border-amber-500/40'} flex flex-wrap sm:flex-nowrap items-center gap-2">
                      <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded ${isVoiceMatched ? 'bg-blue-500/20 text-blue-300' : 'bg-amber-500/20 text-amber-300'} shrink-0" title="${isVoiceMatched ? 'Suara konsisten dengan pengaturan proyek' : 'Karakter suara berbeda dari pengaturan proyek saat ini'}">
                        <i data-lucide="${isVoiceMatched ? 'lock' : 'alert-triangle'}" class="w-2.5 h-2.5"></i>
                        ${Utils.escapeHtml(scene.audioVoiceName || 'AI Voice')}
                      </span>
-                     <audio controls src="${scene.audioUrl}" class="w-full h-7"></audio>
+                     <audio controls src="${scene.audioUrl}" class="w-full h-8 sm:h-7"></audio>
                      ${
                        !isVoiceMatched
                          ? `<button type="button" onclick="MediaEngine.generateSceneVoice(${index}, true)" class="px-2 py-1 rounded bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 text-[10px] font-semibold shrink-0 transition" title="Rekam ulang scene ini agar sama dengan suara proyek">Samakan</button>`
                          : ''
                      }
-                     <a href="${scene.audioUrl}" download="VO_Scene_${scene.sceneNumber}.wav" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0" title="Unduh Audio (.WAV)">
+                     <a href="${scene.audioUrl}" download="VO_Scene_${scene.sceneNumber}.wav" class="p-2 sm:p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0" title="Unduh Audio (.WAV)">
                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
                      </a>
                    </div>`
@@ -3358,9 +3881,9 @@ Aturan Wajib:
               <button
                 type="button"
                 onclick="MediaEngine.generateAllVisualsInScene(${index})"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold transition"
+                class="inline-flex items-center gap-1.5 px-3 py-2 sm:px-2.5 sm:py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs sm:text-[11px] font-semibold transition"
               >
-                <i data-lucide="wand-2" class="w-3 h-3"></i>
+                <i data-lucide="wand-2" class="w-3.5 h-3.5 sm:w-3 sm:h-3"></i>
                 <span>Generate 3 Visual Scene Ini</span>
               </button>
             </div>
@@ -3394,11 +3917,8 @@ Aturan Wajib:
 
         const mobileBadge = document.getElementById('mobile-scene-badge');
         if (mobileBadge) {
-          mobileBadge.textContent = proj.scenes.length;
+          mobileBadge.textContent = `${proj.scenes.length}`;
           mobileBadge.classList.remove('hidden');
-        }
-        if (window.innerWidth < 1024) {
-          this.switchMobileTab('studio');
         }
 
         document.getElementById('res-main-title-input').value = proj.mainTitle;
@@ -3426,7 +3946,7 @@ Aturan Wajib:
         proj.scenes.forEach((scene, index) => {
           const card = document.createElement('div');
           card.id = `scene-card-${index}`;
-          card.className = 'bg-studio-input border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 transition hover:border-slate-700';
+          card.className = 'bg-studio-input border border-slate-800/90 rounded-2xl p-3.5 sm:p-5 space-y-4 transition hover:border-slate-700';
           card.innerHTML = this.buildSceneCardHtml(scene, index, proj.scenes.length, proj.aspectRatio);
           listEl.appendChild(card);
         });
@@ -3437,7 +3957,434 @@ Aturan Wajib:
 
     /**
      * =========================================================================
-     * 10. UTILITIES & INITIALIZATION
+     * 10. GOOGLE FLOW MULTI-ACCOUNT & VEO WORKSPACE INTEGRATION
+     * =========================================================================
+     */
+    const FlowIntegration = {
+      getAccountsList() {
+        try {
+          const list = JSON.parse(localStorage.getItem(CONFIG.FLOW_ACCOUNTS_LIST_STORAGE) || '[]');
+          if (Array.isArray(list) && list.length > 0) return list;
+        } catch (e) {}
+        try {
+          const legacy = JSON.parse(localStorage.getItem(CONFIG.FLOW_ACCOUNT_STORAGE) || 'null');
+          if (legacy && (legacy.email || legacy.projectUrl)) {
+            const migrated = [{ id: 'flow_legacy', ...legacy }];
+            localStorage.setItem(CONFIG.FLOW_ACCOUNTS_LIST_STORAGE, JSON.stringify(migrated));
+            return migrated;
+          }
+        } catch (e) {}
+        return [];
+      },
+
+      getAccountConfig() {
+        try {
+          return JSON.parse(localStorage.getItem(CONFIG.FLOW_ACCOUNT_STORAGE) || 'null') || {
+            id: null,
+            email: '',
+            projectUrl: '',
+            veoModel: 'Veo 3 (Ingredients to Video / Frames to Video)',
+            connectedAt: null
+          };
+        } catch (e) {
+          return { id: null, email: '', projectUrl: '', veoModel: 'Veo 3 (Ingredients to Video / Frames to Video)', connectedAt: null };
+        }
+      },
+
+      saveAccountConfig() {
+        const email = document.getElementById('flow-account-email').value.trim();
+        const projectUrl = document.getElementById('flow-project-url').value.trim();
+        const veoModel = document.getElementById('flow-veo-model').value;
+
+        if (!email && !projectUrl) {
+          UI.showToast('Masukkan Email Akun Google atau URL Proyek Google Flow Anda.', 'error');
+          return;
+        }
+
+        const list = this.getAccountsList();
+        const existingIdx = list.findIndex(
+          (a) => (email && a.email?.toLowerCase() === email.toLowerCase()) || (projectUrl && a.projectUrl === projectUrl)
+        );
+
+        const accountId = existingIdx >= 0 ? list[existingIdx].id : 'flow_' + Date.now();
+        const cfg = {
+          id: accountId,
+          email,
+          projectUrl,
+          veoModel,
+          connectedAt: new Date().toISOString()
+        };
+
+        if (existingIdx >= 0) {
+          list[existingIdx] = cfg;
+        } else {
+          list.push(cfg);
+        }
+
+        localStorage.setItem(CONFIG.FLOW_ACCOUNTS_LIST_STORAGE, JSON.stringify(list));
+        localStorage.setItem(CONFIG.FLOW_ACCOUNT_STORAGE, JSON.stringify(cfg));
+        this.updateHeaderBadge();
+        this.renderModalContent();
+        UI.showToast(`Akun Google Flow (${email || 'Custom Workspace'}) disimpan & diaktifkan!`, 'success');
+      },
+
+      switchAccount(id) {
+        const list = this.getAccountsList();
+        const found = list.find((a) => a.id === id);
+        if (!found) return;
+        localStorage.setItem(CONFIG.FLOW_ACCOUNT_STORAGE, JSON.stringify(found));
+        this.updateHeaderBadge();
+        this.renderModalContent();
+        UI.showToast(`Beralih ke akun Google Flow: ${found.email || 'Custom Workspace'}`, 'success');
+      },
+
+      removeSavedAccount(id, event) {
+        if (event) event.stopPropagation();
+        const list = this.getAccountsList().filter((a) => a.id !== id);
+        localStorage.setItem(CONFIG.FLOW_ACCOUNTS_LIST_STORAGE, JSON.stringify(list));
+        const active = this.getAccountConfig();
+        if (active.id === id) {
+          if (list[0]) {
+            localStorage.setItem(CONFIG.FLOW_ACCOUNT_STORAGE, JSON.stringify(list[0]));
+          } else {
+            localStorage.removeItem(CONFIG.FLOW_ACCOUNT_STORAGE);
+          }
+        }
+        this.updateHeaderBadge();
+        this.renderModalContent();
+        UI.showToast('Akun Google Flow dihapus dari daftar.', 'info');
+      },
+
+      disconnectAccount() {
+        localStorage.removeItem(CONFIG.FLOW_ACCOUNT_STORAGE);
+        document.getElementById('flow-account-email').value = '';
+        document.getElementById('flow-project-url').value = '';
+        this.updateHeaderBadge();
+        this.renderModalContent();
+        UI.showToast('Akun Google Flow dinonaktifkan sementara.', 'info');
+      },
+
+      updateHeaderBadge() {
+        const cfg = this.getAccountConfig();
+        const btn = document.getElementById('flow-connect-btn');
+        const label = document.getElementById('flow-connect-label');
+        if (!btn || !label) return;
+
+        if (cfg.email || cfg.projectUrl) {
+          btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/70 border border-cyan-400/50 text-cyan-200 text-xs font-semibold transition';
+          const shortUser = cfg.email ? cfg.email.split('@')[0] : 'Flow Terhubung';
+          label.textContent = shortUser;
+        } else {
+          btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-cyan-950/35 hover:bg-cyan-900/45 border border-cyan-500/30 text-cyan-300 text-xs font-semibold transition';
+          label.textContent = 'Google Flow';
+        }
+      },
+
+      getTargetFlowUrl() {
+        const cfg = this.getAccountConfig();
+        if (cfg.projectUrl && cfg.projectUrl.startsWith('http')) {
+          return cfg.projectUrl;
+        }
+        if (cfg.email) {
+          return `https://labs.google/fx/tools/flow?authuser=${encodeURIComponent(cfg.email)}`;
+        }
+        return 'https://labs.google/fx/tools/flow';
+      },
+
+      buildFormattedFlowPrompt(proj, scene, visual) {
+        const motionPreset = CONFIG.MOTION_PRESETS[visual.motionEffect] || CONFIG.MOTION_PRESETS['zoom-in'];
+        const cameraSpec = motionPreset.id !== 'none' ? motionPreset.veoPrompt : visual.cameraDirection;
+        return [
+          `${visual.videoPromptVeo}`,
+          `Subject & Scene Action: ${visual.imagePrompt}`,
+          `Camera & Framing: ${visual.cameraDirection}, ${cameraSpec}`,
+          `Character & Visual Consistency Lock: ${proj.characterBible}`,
+          `Style & Aspect Ratio: ${proj.visualStyle}, ${proj.aspectRatio}, cinematic lighting, no text, no watermark`
+        ].join(' | ');
+      },
+
+      sendShotToFlow(sceneIndex, visualIndex) {
+        const proj = ProjectState.currentProject;
+        const scene = proj?.scenes?.[sceneIndex];
+        const visual = scene?.visuals?.[visualIndex];
+        if (!proj || !scene || !visual) {
+          return UI.showToast('Buat naskah terlebih dahulu sebelum mengirim ke Google Flow.', 'error');
+        }
+
+        const formattedPrompt = this.buildFormattedFlowPrompt(proj, scene, visual);
+        ExportEngine.copyToClipboard(
+          formattedPrompt,
+          `Prompt Flow Scene ${scene.sceneNumber} • Visual ${visual.visualNumber} disalin! Membuka Google Flow...`
+        );
+
+        const targetUrl = this.getTargetFlowUrl();
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      },
+
+      launchFlowWorkspace() {
+        const targetUrl = this.getTargetFlowUrl();
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+        UI.showToast('Membuka workspace Google Flow di tab baru...', 'info');
+      },
+
+      copyMasterFlowBatchPrompt() {
+        const proj = ProjectState.currentProject;
+        if (!proj) return UI.showToast('Generate naskah terlebih dahulu.', 'error');
+
+        const cfg = this.getAccountConfig();
+        const header = `GOOGLE FLOW PRODUCTION QUEUE (${cfg.veoModel})\nPROYEK: ${proj.mainTitle} | RASIO: ${proj.aspectRatio}\nCHARACTER LOCK: ${proj.characterBible}\n====================================================\n\n`;
+        const body = proj.scenes
+          .map((s) =>
+            s.visuals
+              .map(
+                (v) =>
+                  `[SCENE ${s.sceneNumber} - SHOT ${v.visualNumber}/3 | ${s.timecode}]\nNarasi: "${v.narrationCue}"\nFlow Prompt:\n${this.buildFormattedFlowPrompt(proj, s, v)}`
+              )
+              .join('\n\n')
+          )
+          .join('\n\n----------------------------------------------------\n\n');
+
+        ExportEngine.copyToClipboard(header + body, 'Seluruh antrean prompt Google Flow berhasil disalin!');
+      },
+
+      async exportFlowIngredientsZip() {
+        const proj = ProjectState.currentProject;
+        if (!proj) return UI.showToast('Belum ada proyek untuk diekspor ke paket Google Flow.', 'error');
+
+        UI.showToast('Menyiapkan paket Ingredients & Prompts Google Flow (.ZIP)...', 'info');
+        const zip = new JSZip();
+        const folderName = `${Utils.slugify(proj.mainTitle || 'FLOW_PROJECT')}_GOOGLE_FLOW`;
+        const root = zip.folder(folderName);
+
+        const cfg = this.getAccountConfig();
+        let shotlistTxt = `GOOGLE FLOW / VEO PRODUCTION GUIDE\n`;
+        shotlistTxt += `Akun Terhubung: ${cfg.email || 'Default Google Account'}\n`;
+        shotlistTxt += `Target Model: ${cfg.veoModel}\n`;
+        shotlistTxt += `Rasio Aspek: ${proj.aspectRatio}\n`;
+        shotlistTxt += `Character & Style Bible: ${proj.characterBible}\n`;
+        shotlistTxt += `====================================================\n\n`;
+
+        const ingredientsFolder = root.folder('01_INGREDIENTS_FRAMES');
+        let imageCount = 0;
+
+        proj.scenes.forEach((s) => {
+          s.visuals.forEach((v) => {
+            const fileBase = `S${String(s.sceneNumber).padStart(2, '0')}_V${v.visualNumber}`;
+            shotlistTxt += `### ${fileBase} (${s.timecode}) — ${s.sceneTitle} ###\n`;
+            shotlistTxt += `Narasi Cue: "${v.narrationCue}"\n`;
+            shotlistTxt += `Prompt Paste ke Google Flow:\n${this.buildFormattedFlowPrompt(proj, s, v)}\n\n`;
+
+            if (v.imageUrl && v.imageUrl.startsWith('data:image')) {
+              const base64Data = v.imageUrl.split(',')[1];
+              ingredientsFolder.file(`${fileBase}_ingredient.png`, base64Data, { base64: true });
+              imageCount++;
+            }
+          });
+        });
+
+        root.file('00_FLOW_SHOTLIST_PROMPTS.txt', shotlistTxt);
+        root.file(
+          '02_README_CARA_PAKAI_FLOW.txt',
+          `CARA IMPORT KE GOOGLE FLOW (labs.google/fx/tools/flow):\n1. Buka Google Flow dan buat proyek baru dengan rasio ${proj.aspectRatio}.\n2. Pilih mode "Frames to Video" atau "Ingredients to Video" (${cfg.veoModel}).\n3. Unggah gambar dari folder 01_INGREDIENTS_FRAMES sebagai frame awal/referensi karakter.\n4. Salin prompt per shot dari 00_FLOW_SHOTLIST_PROMPTS.txt dan tempel ke kolom prompt Flow.`
+        );
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${folderName}.zip`;
+        a.click();
+        UI.showToast(`Paket Google Flow (${imageCount} frame + shotlist) berhasil diunduh!`, 'success');
+      },
+
+      openModal() {
+        this.renderModalContent();
+        document.getElementById('flow-modal').classList.remove('hidden');
+        lucide.createIcons();
+      },
+
+      renderModalContent() {
+        const cfg = this.getAccountConfig();
+        const accountsList = this.getAccountsList();
+        document.getElementById('flow-account-email').value = cfg.email || '';
+        document.getElementById('flow-project-url').value = cfg.projectUrl || '';
+        document.getElementById('flow-veo-model').value = cfg.veoModel || 'Veo 3 (Ingredients to Video / Frames to Video)';
+
+        const countAccountsEl = document.getElementById('flow-accounts-count');
+        const listAccountsEl = document.getElementById('flow-saved-accounts-list');
+        if (countAccountsEl) countAccountsEl.textContent = `${accountsList.length} Akun`;
+        if (listAccountsEl) {
+          if (accountsList.length === 0) {
+            listAccountsEl.innerHTML = `<span class="text-[11px] text-slate-400">Belum ada akun tersimpan. Tambahkan akun Google Flow Anda di bawah.</span>`;
+          } else {
+            listAccountsEl.innerHTML = accountsList
+              .map((acc) => {
+                const isActive = (cfg.id && acc.id === cfg.id) || (cfg.email && acc.email === cfg.email);
+                const label = acc.email || 'Workspace Custom';
+                return `
+                  <div
+                    onclick="FlowIntegration.switchAccount('${acc.id}')"
+                    class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition ${
+                      isActive
+                        ? 'bg-cyan-500/20 border-cyan-400 text-cyan-100'
+                        : 'bg-studio-surface border-slate-700/80 text-slate-300 hover:border-cyan-500/40'
+                    }"
+                  >
+                    <span class="w-2 h-2 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-slate-600'}"></span>
+                    <span class="truncate max-w-[180px]">${Utils.escapeHtml(label)}</span>
+                    <button
+                      type="button"
+                      onclick="FlowIntegration.removeSavedAccount('${acc.id}', event)"
+                      class="text-slate-400 hover:text-rose-300 ml-0.5"
+                      title="Hapus akun ini"
+                    >✕</button>
+                  </div>
+                `;
+              })
+              .join('');
+          }
+        }
+
+        const statusPill = document.getElementById('flow-status-pill');
+        if (cfg.email || cfg.projectUrl) {
+          statusPill.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold';
+          statusPill.textContent = `Terhubung: ${cfg.email || 'Workspace Aktif'}`;
+        } else {
+          statusPill.className = 'px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-bold';
+          statusPill.textContent = 'Belum Terhubung';
+        }
+
+        const proj = ProjectState.currentProject;
+        const listEl = document.getElementById('flow-shots-list');
+        const countEl = document.getElementById('flow-queue-count');
+
+        if (!proj || !proj.scenes?.length) {
+          countEl.textContent = '0 Shot';
+          listEl.innerHTML = `<div class="p-4 rounded-xl bg-studio-input border border-slate-800 text-center text-xs text-slate-400">Belum ada proyek aktif. Generate naskah terlebih dahulu untuk mengisi antrean shot Google Flow.</div>`;
+          return;
+        }
+
+        const shots = [];
+        proj.scenes.forEach((s, sIdx) => {
+          s.visuals.forEach((v, vIdx) => {
+            shots.push({ s, sIdx, v, vIdx });
+          });
+        });
+
+        countEl.textContent = `${shots.length} Shot Siap`;
+        listEl.innerHTML = shots
+          .map(
+            ({ s, sIdx, v, vIdx }) => `
+            <div class="p-3 rounded-xl bg-studio-input border border-slate-800 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${
+                  v.imageUrl
+                    ? `<img src="${v.imageUrl}" alt="Thumb" class="w-11 h-11 rounded-lg object-cover border border-slate-700 shrink-0" />`
+                    : `<div class="w-11 h-11 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0 text-[10px] font-bold text-slate-500">S${s.sceneNumber}V${v.visualNumber}</div>`
+                }
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">S${s.sceneNumber} • V${v.visualNumber}</span>
+                    <span class="text-[11px] font-semibold text-white truncate">${Utils.escapeHtml(v.narrationCue)}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 truncate mt-0.5">${Utils.escapeHtml(v.videoPromptVeo)}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="FlowIntegration.sendShotToFlow(${sIdx}, ${vIdx})"
+                class="shrink-0 px-3 py-2 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-500/40 text-cyan-200 text-xs font-semibold flex items-center gap-1 transition"
+              >
+                <i data-lucide="send" class="w-3 h-3"></i>
+                <span>Salin & Buka</span>
+              </button>
+            </div>`
+          )
+          .join('');
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 11. MULTI-DEVICE SYNC & BACKUP MANAGER
+     * =========================================================================
+     */
+    const DeviceSync = {
+      openModal() {
+        document.getElementById('device-sync-modal').classList.remove('hidden');
+        lucide.createIcons();
+      },
+
+      exportBackupFile() {
+        const includeKeys = document.getElementById('sync-include-keys')?.checked ?? true;
+        const backupPayload = {
+          app: 'AI Story Studio Pro',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          apiProfiles: includeKeys ? ApiClient.getProfilesState() : { activeId: null, profiles: [] },
+          flowActiveAccount: FlowIntegration.getAccountConfig(),
+          flowAccountsList: FlowIntegration.getAccountsList(),
+          projects: StorageManager.getAll()
+        };
+
+        const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.download = `AI_Story_Studio_Backup_${dateStr}.json`;
+        a.click();
+        UI.showToast('File backup profil & proyek berhasil diunduh! Siap dipindahkan ke perangkat lain.', 'success');
+      },
+
+      importBackupFile(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || parsed.app !== 'AI Story Studio Pro') {
+              throw new Error('Format file backup tidak dikenali.');
+            }
+
+            if (parsed.apiProfiles && Array.isArray(parsed.apiProfiles.profiles) && parsed.apiProfiles.profiles.length > 0) {
+              ApiClient.saveProfilesState(parsed.apiProfiles);
+            }
+
+            if (Array.isArray(parsed.flowAccountsList)) {
+              localStorage.setItem(CONFIG.FLOW_ACCOUNTS_LIST_STORAGE, JSON.stringify(parsed.flowAccountsList));
+            }
+            if (parsed.flowActiveAccount && (parsed.flowActiveAccount.email || parsed.flowActiveAccount.projectUrl)) {
+              localStorage.setItem(CONFIG.FLOW_ACCOUNT_STORAGE, JSON.stringify(parsed.flowActiveAccount));
+            }
+
+            if (Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+              const currentProjects = StorageManager.getAll();
+              const mergedMap = new Map();
+              [...parsed.projects, ...currentProjects].forEach((p) => {
+                if (p && p.id) mergedMap.set(p.id, p);
+              });
+              localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(Array.from(mergedMap.values()).slice(0, 30)));
+            }
+
+            UI.updateApiKeyBadge();
+            UI.updateSavedCountBadge();
+            FlowIntegration.updateHeaderBadge();
+            UI.closeModal('device-sync-modal');
+            UI.showToast('Profil API Key, Akun Google Flow & Proyek berhasil disinkronkan ke perangkat ini!', 'success');
+          } catch (err) {
+            UI.showToast(`Gagal mengimpor backup: ${err.message}`, 'error');
+          } finally {
+            event.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 12. UTILITIES & INITIALIZATION
      * =========================================================================
      */
     const Utils = {
@@ -3463,6 +4410,7 @@ Aturan Wajib:
         lucide.createIcons();
         UI.updateApiKeyBadge();
         UI.updateSavedCountBadge();
+        FlowIntegration.updateHeaderBadge();
       } catch (err) {
         console.error('Initialization error:', err);
       }
