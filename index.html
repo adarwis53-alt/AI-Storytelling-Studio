@@ -207,133 +207,116 @@
 <body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col justify-between selection:bg-indigo-500/30 selection:text-indigo-200">
 
   <!-- ===================================================================== -->
-  <!-- TOAST NOTIFICATION CONTAINER                                          -->
+  <!-- TOP STUDIO HEADER & GLOBAL ACTIONS                                    -->
   <!-- ===================================================================== -->
-  <div id="toast-container" class="fixed top-16 sm:top-auto sm:bottom-5 right-3 sm:right-5 left-3 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
-
-  <!-- ===================================================================== -->
-  <!-- TOP STUDIO NAVIGATION BAR                                             -->
-  <!-- ===================================================================== -->
-  <header class="sticky top-0 z-30 shrink-0 bg-[#060911]/95 backdrop-blur-md border-b border-slate-800/80">
-    <div class="max-w-[1440px] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2">
-      <!-- Brand Identity -->
+  <header class="shrink-0 bg-studio-surface/95 backdrop-blur-md border-b border-slate-800/90 px-3.5 sm:px-6 py-3 z-30">
+    <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-2">
+      <!-- Brand Logo & Title -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-indigo-600/30 shrink-0">
-          <i data-lucide="clapperboard" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
+          <i data-lucide="clapperboard" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">AI Story Studio</span>
-            <span class="px-1.5 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/30 text-purple-300 text-[10px] sm:text-[11px] font-extrabold tracking-wide shrink-0">PRO</span>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold text-white tracking-tight truncate">AI Story Studio Pro</h1>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-[10px] font-bold">
+              3X VISUAL / SCENE
+            </span>
           </div>
-          <p class="hidden sm:block text-[10px] font-semibold tracking-widest uppercase text-slate-400">
-            Multi-Device Script, Storyboard, Voice & Google Flow Engine
-          </p>
+          <p id="usage-counter-text" class="text-[11px] text-slate-400 truncate">Sesi: 0 Generate • Multi-Modal Production</p>
         </div>
       </div>
 
-      <!-- Right Studio Status & Quick Project Actions -->
+      <!-- Global Studio Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Project Save / Open Buttons -->
-        <div class="inline-flex items-center rounded-xl bg-studio-surface border border-slate-800 p-0.5 sm:p-1 gap-0.5 sm:gap-1">
-          <button
-            type="button"
-            onclick="StorageManager.saveCurrentProject()"
-            class="inline-flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-lg hover:bg-slate-800 active:bg-slate-700 text-slate-200 text-xs font-medium transition"
-            title="Simpan Proyek ke Browser"
-          >
-            <i data-lucide="save" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-indigo-400"></i>
-            <span class="hidden md:inline">Simpan</span>
-          </button>
-          <button
-            type="button"
-            onclick="UI.openProjectsModal()"
-            class="inline-flex items-center gap-1 px-2 py-2 sm:px-2.5 sm:py-1.5 rounded-lg hover:bg-slate-800 active:bg-slate-700 text-amber-300 text-xs font-medium transition"
-            title="Buka Proyek Tersimpan"
-          >
-            <i data-lucide="folder-open" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400"></i>
-            <span class="hidden md:inline">Proyek</span>
-            <span>(<span id="saved-count-badge">0</span>)</span>
-          </button>
-        </div>
-
-        <!-- Session Counter Pill -->
-        <div class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-950/30 border border-amber-500/25 text-amber-300 text-xs font-semibold">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span id="usage-counter-text">Sesi: 0 Generate</span>
-        </div>
-
-        <!-- Multi-API Key Profile Button -->
         <button
           type="button"
-          onclick="UI.openApiModal()"
           id="api-key-btn"
+          onclick="UI.openApiModal()"
           class="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-xl bg-rose-950/35 hover:bg-rose-900/45 border border-rose-500/30 text-rose-300 text-xs font-semibold transition"
-          title="Kelola Profil API Key Pribadi (BYOK)"
+          title="Pengaturan Gemini API Key"
         >
-          <i data-lucide="key-round" id="api-lock-icon" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-rose-400"></i>
-          <span id="api-key-status-label" class="hidden sm:inline max-w-[110px] truncate">API Key</span>
+          <i id="api-lock-icon" data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span id="api-key-status-label" class="hidden sm:inline">API Key</span>
         </button>
 
-        <!-- Multi-Account Google Flow Button -->
         <button
           type="button"
-          onclick="UI.openFlowModal()"
           id="flow-header-btn"
+          onclick="UI.openFlowModal()"
           class="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-xl bg-cyan-950/40 hover:bg-cyan-900/50 border border-cyan-500/35 text-cyan-300 text-xs font-semibold transition"
-          title="Kelola Akun & Workspace Google Flow (Veo 3)"
+          title="Hubungkan Akun Google Flow (Veo 3)"
         >
-          <i data-lucide="workflow" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-cyan-400"></i>
-          <span id="flow-status-label" class="hidden sm:inline max-w-[115px] truncate">Google Flow</span>
+          <span id="flow-status-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+          <span id="flow-status-label" class="hidden sm:inline">Login Flow</span>
         </button>
 
-        <!-- Multi-Device Backup / Sync Button -->
+        <button
+          type="button"
+          onclick="StorageManager.saveCurrentProject()"
+          class="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-xl bg-studio-input hover:bg-slate-800 border border-slate-800 text-slate-200 text-xs font-semibold transition"
+          title="Simpan Proyek ke Browser"
+        >
+          <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span class="hidden md:inline">Simpan</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="UI.openProjectsModal()"
+          class="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-xl bg-studio-input hover:bg-slate-800 border border-slate-800 text-slate-200 text-xs font-semibold transition"
+          title="Daftar Proyek Tersimpan"
+        >
+          <i data-lucide="folder-open" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span class="hidden md:inline">Proyek</span>
+          <span id="saved-count-badge" class="px-1.5 py-0.2 rounded-full bg-slate-800 text-[10px] font-bold text-slate-300">0</span>
+        </button>
+
         <button
           type="button"
           onclick="UI.openDeviceSyncModal()"
-          class="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-xl bg-indigo-950/40 hover:bg-indigo-900/50 border border-indigo-500/35 text-indigo-300 text-xs font-semibold transition"
-          title="Sinkronisasi & Backup Profil API Key, Akun Flow & Proyek Lintas Perangkat"
+          class="inline-flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-studio-input hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-semibold transition"
+          title="Sinkronisasi Backup Lintas Perangkat"
         >
-          <i data-lucide="smartphone" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-indigo-400"></i>
-          <span class="hidden lg:inline">Sync Perangkat</span>
+          <i data-lucide="smartphone" class="w-3.5 h-3.5 text-indigo-400"></i>
         </button>
       </div>
     </div>
   </header>
 
   <!-- ===================================================================== -->
-  <!-- MAIN STUDIO SPLIT-PANE WORKSPACE (INDEPENDENT DESKTOP SCROLL)         -->
+  <!-- MAIN WORKSPACE CONTAINER (SPLIT VIEW ON DESKTOP, TABBED ON MOBILE)    -->
   <!-- ===================================================================== -->
-  <main class="w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 py-4 sm:py-5 flex-1 lg:min-h-0 lg:overflow-hidden mobile-safe-bottom">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 lg:h-full items-stretch">
+  <main class="flex-1 w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 py-4 sm:py-5 lg:overflow-hidden mobile-safe-bottom">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-full">
 
       <!-- =================================================================== -->
-      <!-- LEFT PANE (4 COLS): PRODUCTION BRIEF & CONFIGURATION                -->
+      <!-- LEFT PANE (4 COLS): INPUT & SCRIPT CONFIGURATION STUDIO             -->
       <!-- =================================================================== -->
       <aside id="pane-racik" class="lg:col-span-4 lg:h-full lg:overflow-y-auto lg:pr-1.5 studio-panel rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
-        <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-800/80">
-          <div>
-            <h1 class="text-base font-bold text-white flex items-center gap-2">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center shrink-0">
               <i data-lucide="wand-2" class="w-4 h-4 text-indigo-400"></i>
-              <span>Brief & Racik Naskah</span>
-            </h1>
-            <p id="brief-subtitle" class="text-xs text-slate-400 mt-1 leading-relaxed">
-              Buat naskah dari ide, tulis teks sendiri, atau upload VO jadi untuk dibagi per scene.
-            </p>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-white leading-tight">Racik Naskah & Konsep</h2>
+              <p class="text-[11px] text-slate-400">Pilih sumber ide, naskah, atau audio VO</p>
+            </div>
           </div>
+
           <button
             type="button"
-            onclick="UI.fillSampleIdea()"
             id="btn-sample-fill"
-            class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 active:bg-indigo-500/35 border border-indigo-500/30 text-indigo-300 text-xs font-semibold transition"
-            title="Isi contoh otomatis sesuai mode aktif"
+            onclick="UI.fillSampleIdea()"
+            class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-[11px] font-semibold transition shrink-0"
           >
             Ide Contoh
           </button>
         </div>
 
-        <!-- Input Mode Switcher: AI From Idea vs Manual Script vs Upload Audio VO -->
-        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-studio-input border border-slate-800/90">
+        <!-- 3-WAY INPUT MODE TABS -->
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-studio-input border border-slate-800">
           <button
             type="button"
             id="tab-mode-idea"
@@ -341,7 +324,7 @@
             class="py-2.5 sm:py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition bg-indigo-600 text-white shadow-sm"
           >
             <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
-            <span class="truncate">Dari Ide</span>
+            <span>Dari Ide</span>
           </button>
           <button
             type="button"
@@ -349,8 +332,8 @@
             onclick="UI.setInputMode('manual')"
             class="py-2.5 sm:py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition text-slate-400 hover:text-slate-200"
           >
-            <i data-lucide="file-pen-line" class="w-3.5 h-3.5 shrink-0"></i>
-            <span class="truncate">Teks Sendiri</span>
+            <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Naskah Sendiri</span>
           </button>
           <button
             type="button"
@@ -358,49 +341,37 @@
             onclick="UI.setInputMode('audio')"
             class="py-2.5 sm:py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition text-slate-400 hover:text-slate-200"
           >
-            <i data-lucide="file-audio" class="w-3.5 h-3.5 shrink-0"></i>
-            <span class="truncate">Upload VO</span>
+            <i data-lucide="mic" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Upload VO</span>
           </button>
         </div>
 
-        <form id="generator-form" onsubmit="ScriptEngine.handleGenerate(event)" class="space-y-4">
-          <!-- MODE A: FROM IDEA (AI WRITES SCRIPT) -->
-          <div id="idea-mode-fields" class="space-y-4">
-            <!-- 1. IDE / TOPIK UTAMA -->
+        <form id="story-config-form" onsubmit="ScriptEngine.handleGenerate(event)" class="space-y-4">
+
+          <!-- MODE A: GENERATE FROM IDEA / TOPIC -->
+          <div id="idea-mode-fields" class="space-y-3.5">
             <div>
               <label for="topic-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                1. Ide / Topik Utama <span class="text-rose-400">*</span>
+                1. Ide Utama / Topik Cerita <span class="text-rose-400">*</span>
               </label>
               <textarea
                 id="topic-input"
                 rows="3"
-                placeholder="Contoh: Misteri hilangnya peradaban kuno atau kejadian aneh di stasiun kereta tengah malam..."
-                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition"
+                placeholder="Contoh: Misteri hilangnya kapal SS Ourang Medan di Selat Malaka..."
+                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 p-3 text-sm text-slate-100 placeholder-slate-500 outline-none resize-y"
               ></textarea>
             </div>
 
-            <!-- 2. TARGET DURASI NASKAH -->
-            <div class="p-3.5 rounded-xl bg-studio-input/80 border border-slate-800/90 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <label class="text-[11px] font-bold uppercase tracking-wider text-slate-300">
-                  2. Target Durasi
+            <!-- Duration Selector -->
+            <div class="p-3 rounded-xl bg-studio-input/90 border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label for="duration-slider" class="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                  2. Target Durasi Video
                 </label>
-                <span id="duration-badge" class="px-2 py-0.5 rounded-md bg-indigo-950 border border-indigo-500/30 text-indigo-300 text-[11px] font-semibold">
+                <span id="duration-badge" class="px-2 py-0.5 rounded-md bg-indigo-500/20 border border-indigo-500/35 text-indigo-300 text-[11px] font-bold">
                   1 Menit (~150 Kata)
                 </span>
               </div>
-
-              <!-- Preset Buttons -->
-              <div class="grid grid-cols-7 gap-1" id="duration-presets">
-                <button type="button" data-min="1" onclick="UI.setDuration(1)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-indigo-600/25 border-indigo-500 text-indigo-200">1m</button>
-                <button type="button" data-min="3" onclick="UI.setDuration(3)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">3m</button>
-                <button type="button" data-min="5" onclick="UI.setDuration(5)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">5m</button>
-                <button type="button" data-min="8" onclick="UI.setDuration(8)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">8m</button>
-                <button type="button" data-min="10" onclick="UI.setDuration(10)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">10m</button>
-                <button type="button" data-min="12" onclick="UI.setDuration(12)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">12m</button>
-                <button type="button" data-min="15" onclick="UI.setDuration(15)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">15m</button>
-              </div>
-
               <input
                 type="range"
                 id="duration-slider"
@@ -408,37 +379,38 @@
                 max="15"
                 value="1"
                 oninput="UI.setDuration(Number(this.value))"
-                class="w-full py-1"
+                class="w-full"
               />
+              <div class="grid grid-cols-5 gap-1.5 pt-0.5">
+                <button type="button" data-min="1" onclick="UI.setDuration(1)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-indigo-600/25 border-indigo-500 text-indigo-200">1m</button>
+                <button type="button" data-min="3" onclick="UI.setDuration(3)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">3m</button>
+                <button type="button" data-min="5" onclick="UI.setDuration(5)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">5m</button>
+                <button type="button" data-min="10" onclick="UI.setDuration(10)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">10m</button>
+                <button type="button" data-min="15" onclick="UI.setDuration(15)" class="dur-btn py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold border transition bg-studio-card border-slate-800 text-slate-400 hover:text-slate-200">15m</button>
+              </div>
             </div>
           </div>
 
-          <!-- MODE B: MANUAL SCRIPT INPUT (AI SPLITS INTO SCENES) -->
+          <!-- MODE B: MANUAL USER SCRIPT INPUT -->
           <div id="manual-mode-fields" class="hidden space-y-3.5">
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label for="manual-script-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300">
-                  1. Naskah Lengkap Anda <span class="text-rose-400">*</span>
+                  1. Tempel / Tulis Naskah Lengkap <span class="text-rose-400">*</span>
                 </label>
-                <button
-                  type="button"
-                  onclick="document.getElementById('manual-script-input').value=''; UI.updateManualScriptStats();"
-                  class="text-xs text-slate-400 hover:text-rose-300 transition py-0.5 px-1.5"
-                >
-                  Bersihkan
-                </button>
+                <div class="flex items-center gap-2 text-[10px] font-semibold">
+                  <span id="manual-word-count" class="text-indigo-300">0 Kata</span>
+                  <span class="text-slate-600">•</span>
+                  <span id="manual-est-duration" class="text-slate-400">Estimasi Durasi: ~0m 0s</span>
+                </div>
               </div>
               <textarea
                 id="manual-script-input"
                 rows="6"
                 oninput="UI.updateManualScriptStats()"
-                placeholder="Tempel (paste) atau tulis naskah narasi/voice-over lengkap Anda di sini. AI akan membaginya secara otomatis menjadi beberapa scene berurutan lengkap dengan 3 visual per scene..."
-                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 leading-relaxed outline-none transition"
+                placeholder="Tempel seluruh naskah cerita atau voice-over Anda di sini. AI akan membaginya ke dalam segmen scene + 3 visual per scene..."
+                class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 p-3 text-sm text-slate-100 placeholder-slate-500 outline-none resize-y"
               ></textarea>
-              <div class="mt-1.5 flex items-center justify-between text-xs text-slate-400 px-0.5">
-                <span id="manual-word-count" class="font-medium text-indigo-300">0 Kata</span>
-                <span id="manual-est-duration">Estimasi Durasi: ~0m 0s</span>
-              </div>
             </div>
 
             <div>
@@ -1208,10 +1180,10 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- MOBILE BOTTOM PANE SWITCHER (SHOWN ONLY ON < 1024PX SCREENS)          -->
+  <!-- MOBILE BOTTOM NAVIGATION BAR                                          -->
   <!-- ===================================================================== -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#080C16]/95 backdrop-blur-md border-t border-slate-800/90 px-3 pt-2 mobile-nav-bar">
-    <div class="grid grid-cols-2 gap-2 max-w-md mx-auto">
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-studio-surface/95 backdrop-blur-md border-t border-slate-800 px-3.5 pt-2 mobile-nav-bar">
+    <div class="grid grid-cols-2 gap-2">
       <button
         type="button"
         id="mobile-tab-racik"
@@ -1227,56 +1199,44 @@
         onclick="UI.switchMobilePane('hasil')"
         class="py-2.5 px-3 rounded-xl bg-studio-surface border border-slate-800 text-slate-300 font-bold text-xs flex items-center justify-center gap-2 transition"
       >
-        <i data-lucide="film" class="w-4 h-4 text-pink-400"></i>
-        <span>2. Hasil Studio</span>
-        <span id="mobile-scene-badge" class="hidden px-1.5 py-0.2 rounded-full bg-indigo-500/30 text-indigo-200 text-[10px] font-extrabold">0</span>
+        <i data-lucide="film" class="w-4 h-4"></i>
+        <span>2. Storyboard</span>
+        <span id="mobile-scene-badge" class="hidden px-1.5 py-0.2 rounded-full bg-pink-500/25 text-pink-200 text-[10px] font-extrabold">0</span>
       </button>
     </div>
   </nav>
 
   <!-- ===================================================================== -->
-  <!-- FOOTER (DESKTOP ONLY)                                                 -->
+  <!-- TOAST NOTIFICATION CONTAINER                                          -->
   <!-- ===================================================================== -->
-  <footer class="hidden lg:flex shrink-0 w-full max-w-[1440px] mx-auto px-6 py-3 border-t border-slate-800/60 items-center justify-between gap-2 text-xs text-slate-500">
-    <div>AI Story Studio Pro • Multi-Device Script, Storyboard, Voice & Google Flow Production Engine</div>
-    <div>Powered by <span class="text-indigo-400 font-semibold">Google Gemini Multimodal AI & Veo</span></div>
-  </footer>
+  <div id="toast-container" class="fixed bottom-20 lg:bottom-5 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 1: MULTI-PROFILE CUSTOM API KEY MANAGER (BYOK)                  -->
+  <!-- MODAL 1: GEMINI API KEY MANAGER                                       -->
   <!-- ===================================================================== -->
   <div id="api-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-studio-surface border border-slate-800 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="key-round" class="w-4 h-4 text-rose-400"></i>
-          <span>Manajemen Profil API Key (BYOK)</span>
-        </h3>
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <i data-lucide="key-round" class="w-5 h-5 text-indigo-400"></i>
+          <div>
+            <h3 class="text-base font-bold text-white">Manajemen Gemini API Key</h3>
+            <p id="active-key-indicator" class="text-[11px] text-slate-400">Mode: Default / Bawaan</p>
+          </div>
+        </div>
         <button type="button" onclick="UI.closeModal('api-modal')" class="p-1 text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-400 leading-relaxed">
-        Setiap pengguna atau perangkat dapat memakai <strong>Gemini API Key masing-masing</strong>. Kunci disimpan terisolasi di browser perangkat ini dan dapat diekspor ke perangkat lain melalui menu <em>Sync Perangkat</em>.
-      </p>
 
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Profil API Key Tersimpan</span>
-          <span id="active-key-indicator" class="text-[11px] text-emerald-400 font-semibold">Mode: Default / Bawaan</span>
-        </div>
-        <div id="api-profiles-list" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
-      </div>
-
-      <div class="p-3.5 rounded-xl bg-studio-input border border-slate-800 space-y-3">
-        <div class="text-xs font-bold text-indigo-300">+ Tambah / Perbarui Profil API Key</div>
+      <div class="space-y-3">
         <div>
-          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Label Pengguna / Perangkat</label>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Label Profil Key</label>
           <input
             type="text"
             id="custom-api-label-input"
-            placeholder="Contoh: Akun Budi / HP Kerja / Laptop Utama"
-            class="w-full rounded-xl bg-studio-surface border border-slate-800 focus:border-indigo-500 px-3 py-2 text-sm text-white outline-none"
+            placeholder="Contoh: API Key Studio Utama"
+            class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3.5 py-2 text-xs text-white outline-none"
           />
         </div>
         <div>
@@ -1285,124 +1245,76 @@
             type="password"
             id="custom-api-key-input"
             placeholder="AIzaSy..."
-            class="w-full rounded-xl bg-studio-surface border border-slate-800 focus:border-indigo-500 px-3 py-2 text-sm text-white outline-none"
+            class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-indigo-500 px-3.5 py-2 text-xs font-mono text-white outline-none"
           />
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
           <button
             type="button"
-            onclick="ApiClient.testCustomKey()"
+            onclick="ApiClient.saveCustomKey()"
+            class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition"
+          >
+            Simpan & Aktifkan Key
+          </button>
+          <button
+            type="button"
             id="btn-test-api-key"
-            class="px-3 py-2 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/70 border border-cyan-500/35 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition"
+            onclick="ApiClient.testCustomKey()"
+            class="py-2 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition"
           >
             <i data-lucide="activity" class="w-3.5 h-3.5"></i>
             <span>Tes Koneksi Key</span>
           </button>
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              onclick="ApiClient.useDefaultRuntimeKey()"
-              class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
-            >
-              Pakai Default
-            </button>
-            <button
-              type="button"
-              onclick="ApiClient.saveCustomKey()"
-              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
-            >
-              Simpan & Aktifkan
-            </button>
-          </div>
+          <button
+            type="button"
+            onclick="ApiClient.useDefaultRuntimeKey()"
+            class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
+          >
+            Reset Default
+          </button>
         </div>
+      </div>
+
+      <div class="space-y-2 pt-2 border-t border-slate-800">
+        <span class="text-xs font-bold text-slate-300">Profil API Key Tersimpan</span>
+        <div id="api-profiles-list" class="space-y-2 max-h-44 overflow-y-auto"></div>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 2: TELEPROMPTER FULLSCREEN                                      -->
-  <!-- ===================================================================== -->
-  <div id="prompter-modal" class="hidden fixed inset-0 z-50 bg-[#04060B] flex flex-col">
-    <div class="px-4 sm:px-6 py-3 bg-studio-surface border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
-        <i data-lucide="monitor-play" class="w-5 h-5 text-cyan-400"></i>
-        <span class="font-bold text-sm text-white">Studio Teleprompter</span>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
-        <button
-          type="button"
-          id="prompter-play-btn"
-          onclick="PrompterEngine.toggleScroll()"
-          class="px-3.5 py-2 sm:py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition"
-        >
-          <i data-lucide="play" class="w-3.5 h-3.5"></i>
-          <span>Mulai Scroll</span>
-        </button>
-
-        <div class="flex items-center gap-1.5 text-xs text-slate-300">
-          <span>Kecepatan:</span>
-          <input type="range" id="prompter-speed" min="1" max="10" value="3" class="w-20" />
-        </div>
-
-        <div class="flex items-center gap-1.5 text-xs text-slate-300">
-          <span>Font:</span>
-          <button type="button" onclick="PrompterEngine.adjustFont(-4)" class="px-2.5 py-1.5 sm:py-1 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">A-</button>
-          <button type="button" onclick="PrompterEngine.adjustFont(4)" class="px-2.5 py-1.5 sm:py-1 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">A+</button>
-        </div>
-
-        <button
-          type="button"
-          onclick="PrompterEngine.close()"
-          class="px-3 py-2 sm:py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-semibold transition"
-        >
-          Tutup
-        </button>
-      </div>
-    </div>
-
-    <div id="prompter-scroll-area" class="flex-1 overflow-y-auto px-5 sm:px-16 py-12 sm:py-16">
-      <div id="prompter-text" class="max-w-3xl mx-auto text-center font-bold text-slate-100 leading-relaxed space-y-10" style="font-size: 28px;"></div>
-      <div class="h-72"></div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 3: SAVED PROJECTS DRAWER / MODAL                                -->
+  <!-- MODAL 2: SAVED PROJECTS LIBRARY                                       -->
   <!-- ===================================================================== -->
   <div id="projects-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-studio-surface border border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="folder-open" class="w-4 h-4 text-amber-400"></i>
-          <span>Proyek Tersimpan di Perangkat Ini</span>
-        </h3>
+    <div class="bg-studio-surface border border-slate-800 rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <i data-lucide="folder-open" class="w-5 h-5 text-amber-400"></i>
+          <h3 class="text-base font-bold text-white">Proyek Tersimpan di Perangkat</h3>
+        </div>
         <button type="button" onclick="UI.closeModal('projects-modal')" class="p-1 text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div id="saved-projects-list" class="max-h-80 overflow-y-auto space-y-2 pr-1"></div>
+      <div id="saved-projects-list" class="space-y-2.5"></div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 4: FULLSCREEN IMAGE LIGHTBOX PREVIEW                            -->
+  <!-- MODAL 3: VISUAL LIGHTBOX & MOTION PREVIEW                             -->
   <!-- ===================================================================== -->
-  <div id="lightbox-modal" onclick="UI.closeModal('lightbox-modal')" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out">
-    <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full flex flex-col items-center gap-3 cursor-default">
-      <div class="w-full flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="lightbox-caption" class="font-semibold truncate">Preview Visual Scene</span>
-          <span id="lightbox-motion-badge" class="hidden px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-500/40 text-purple-200 text-[11px] font-semibold shrink-0"></span>
-        </div>
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="max-w-4xl w-full space-y-3 text-center">
+      <div class="flex items-center justify-between gap-2 text-left">
+        <p id="lightbox-caption" class="text-xs sm:text-sm font-semibold text-slate-200 truncate"></p>
         <div class="flex items-center gap-2 shrink-0">
+          <span id="lightbox-motion-badge" class="hidden px-2.5 py-1 rounded-lg bg-purple-600/30 border border-purple-500/40 text-purple-200 text-xs font-semibold"></span>
           <button
             type="button"
-            id="lightbox-toggle-motion-btn"
             onclick="UI.toggleLightboxMotion()"
-            class="px-2.5 py-1.5 rounded-lg bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/40 text-purple-200 text-xs font-semibold flex items-center gap-1 transition"
+            class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
           >
-            <i data-lucide="play" class="w-3.5 h-3.5"></i>
             <span id="lightbox-motion-btn-label">Putar Animasi</span>
           </button>
           <button type="button" onclick="UI.closeModal('lightbox-modal')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">
@@ -1410,14 +1322,43 @@
           </button>
         </div>
       </div>
-      <div class="overflow-hidden rounded-xl border border-slate-700 shadow-2xl bg-black flex items-center justify-center">
-        <img id="lightbox-img" src="" alt="Preview" class="max-h-[75vh] w-auto object-contain transition-transform" />
+      <div class="overflow-hidden rounded-2xl border border-slate-800 bg-black flex items-center justify-center">
+        <img id="lightbox-img" src="" alt="Preview Visual" class="max-h-[75vh] w-auto object-contain" />
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 5: MULTI-ACCOUNT GOOGLE FLOW & VEO 3 BRIDGE                     -->
+  <!-- MODAL 4: TELEPROMPTER FULLSCREEN                                      -->
+  <!-- ===================================================================== -->
+  <div id="prompter-modal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col p-4 sm:p-6">
+    <div class="max-w-4xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+      <div class="flex items-center gap-2">
+        <i data-lucide="monitor-play" class="w-5 h-5 text-cyan-400"></i>
+        <h3 class="text-base font-bold text-white">Studio Teleprompter</h3>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="prompter-play-btn" onclick="PrompterEngine.toggleScroll()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5">
+          <i data-lucide="play" class="w-3.5 h-3.5"></i><span>Mulai Scroll</span>
+        </button>
+        <label class="flex items-center gap-1.5 text-xs text-slate-300 bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800">
+          <span>Kecepatan:</span>
+          <input type="range" id="prompter-speed" min="1" max="10" value="3" class="w-20" />
+        </label>
+        <button type="button" onclick="PrompterEngine.adjustFont(-4)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">A-</button>
+        <button type="button" onclick="PrompterEngine.adjustFont(4)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">A+</button>
+        <button type="button" onclick="PrompterEngine.close()" class="p-1.5 rounded-lg bg-rose-950/70 text-rose-200 hover:bg-rose-900">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+    <div id="prompter-scroll-area" class="flex-1 max-w-4xl w-full mx-auto overflow-y-auto py-12 px-2">
+      <div id="prompter-text" style="font-size: 28px;" class="space-y-8 text-white font-bold leading-relaxed tracking-wide"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: MULTI-ACCOUNT GOOGLE FLOW & VEO 3 AUTH BRIDGE                -->
   <!-- ===================================================================== -->
   <div id="flow-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-studio-surface border border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl">
@@ -1427,8 +1368,8 @@
             <i data-lucide="workflow" class="w-5 h-5 text-cyan-400"></i>
           </div>
           <div>
-            <h3 class="text-base font-bold text-white">Google Flow & Veo 3 Studio Bridge</h3>
-            <p class="text-[11px] text-slate-400">Kelola banyak akun Google Flow & kirim prompt Veo 3 per shot</p>
+            <h3 class="text-base font-bold text-white">Koneksi & Login Akun Google Flow (Veo 3)</h3>
+            <p class="text-[11px] text-slate-400">Login akun Google terlebih dahulu agar sesi Flow & workspace langsung sinkron</p>
           </div>
         </div>
         <button type="button" onclick="UI.closeModal('flow-modal')" class="p-1 text-slate-400 hover:text-white">
@@ -1436,51 +1377,121 @@
         </button>
       </div>
 
-      <!-- Multi-Account Google Flow Switcher & Profile Config -->
-      <div class="p-3.5 rounded-xl bg-cyan-950/20 border border-cyan-500/30 space-y-3">
+      <!-- STEP 1: GOOGLE FLOW AUTHENTICATION & ACTIVE SESSION STATUS -->
+      <div id="flow-auth-status-card" class="p-3.5 rounded-xl bg-gradient-to-r from-cyan-950/40 via-slate-900 to-indigo-950/35 border border-cyan-500/35 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="flow-avatar-badge" class="w-10 h-10 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-200 font-extrabold text-sm shrink-0">
+              G
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="flow-auth-badge" class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[10px] font-bold">
+                  Belum Login Google Flow
+                </span>
+                <span id="flow-active-model-pill" class="hidden sm:inline-block px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-medium truncate max-w-[160px]">
+                  Veo 3
+                </span>
+              </div>
+              <p id="flow-active-email-display" class="text-xs font-bold text-white truncate mt-1">
+                Silakan login akun Google Anda untuk menghubungkan Flow
+              </p>
+              <p id="flow-active-url-display" class="text-[11px] text-slate-400 truncate">
+                Workspace: https://labs.google/fx/tools/flow
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onclick="GoogleFlowBridge.startGoogleFlowLogin()"
+              id="btn-flow-login"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold shadow-md transition"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+              </svg>
+              <span id="btn-flow-login-label">Login Akun Google</span>
+            </button>
+
+            <a
+              id="btn-open-flow-direct"
+              href="https://labs.google/fx/tools/flow"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="return GoogleFlowBridge.handleOpenFlowGuard(event)"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition"
+            >
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>Buka Workspace Flow</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Step-by-step Login Verification Bar -->
+        <div id="flow-login-steps" class="pt-2.5 border-t border-cyan-500/20 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex items-center gap-2 text-slate-300">
+            <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">Langkah Login:</span>
+            <span>1. Isi email Google Anda → 2. Klik <strong>Login Akun Google</strong> → 3. Konfirmasi sesi aktif.</span>
+          </div>
+          <button
+            type="button"
+            id="btn-confirm-flow-session"
+            onclick="GoogleFlowBridge.confirmFlowLoginSession()"
+            class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/45 text-emerald-200 font-bold transition"
+          >
+            ✓ Saya Sudah Login di Browser
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: ACCOUNT FORM & MULTI-ACCOUNT SWITCHER -->
+      <div class="p-3.5 rounded-xl bg-studio-input border border-slate-800 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
             <i data-lucide="users" class="w-3.5 h-3.5"></i>
-            <span>Daftar Akun Google Flow Pengguna</span>
+            <span>Profil Akun Google Flow Tersimpan</span>
           </span>
-          <a
-            id="btn-open-flow-direct"
-            href="https://labs.google/fx/tools/flow"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition"
+          <button
+            type="button"
+            onclick="GoogleFlowBridge.logoutFlowAccount()"
+            id="btn-flow-logout"
+            class="hidden text-[11px] text-rose-300 hover:text-rose-200 font-semibold transition"
           >
-            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-            <span>Buka Google Flow</span>
-          </a>
+            Putuskan Sesi Akun
+          </button>
         </div>
 
         <div id="flow-accounts-list" class="flex flex-wrap gap-1.5"></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Email Akun Google (authuser)</label>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Email Akun Google Flow <span class="text-rose-400">*</span></label>
             <input
               type="email"
               id="flow-account-email"
-              placeholder="nama@gmail.com"
-              class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-cyan-500 px-3 py-2 text-xs text-white outline-none"
+              placeholder="akun.flow@gmail.com"
+              class="w-full rounded-xl bg-studio-surface border border-slate-800 focus:border-cyan-500 px-3 py-2 text-xs text-white outline-none"
             />
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-300 mb-1">URL Workspace / Proyek Flow</label>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Link Proyek / Workspace Flow</label>
             <input
               type="url"
               id="flow-project-url"
               placeholder="https://labs.google/fx/tools/flow"
-              class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-cyan-500 px-3 py-2 text-xs text-white outline-none"
+              class="w-full rounded-xl bg-studio-surface border border-slate-800 focus:border-cyan-500 px-3 py-2 text-xs text-white outline-none"
             />
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Target Engine Google Flow</label>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Engine Video Flow</label>
             <select
               id="flow-veo-model"
-              class="w-full rounded-xl bg-studio-input border border-slate-800 focus:border-cyan-500 px-3 py-2 text-xs text-white outline-none"
+              class="w-full rounded-xl bg-studio-surface border border-slate-800 focus:border-cyan-500 px-3 py-2 text-xs text-white outline-none"
             >
               <option value="Veo 3 - Frames/Ingredients to Video">Veo 3 — Ingredients / Frames to Video</option>
               <option value="Veo 3 - Fast Text/Image to Video">Veo 3 Fast — Text/Image to Video</option>
@@ -1490,16 +1501,14 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <span class="text-[11px] text-slate-400">Simpan beberapa akun Google Flow agar mudah berpindah saat kuota habis.</span>
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              onclick="GoogleFlowBridge.saveAccountConfig()"
-              class="px-3.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-semibold transition"
-            >
-              Simpan / Tambah Akun Flow
-            </button>
-          </div>
+          <span class="text-[11px] text-slate-400">Parameter <code>authuser</code> otomatis mengarahkan tab browser ke akun Google yang dipilih.</span>
+          <button
+            type="button"
+            onclick="GoogleFlowBridge.saveAccountConfig(false)"
+            class="px-3.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-semibold transition"
+          >
+            Simpan Profil Akun
+          </button>
         </div>
       </div>
 
@@ -3703,10 +3712,12 @@ Aturan Wajib:
 
     /**
      * =========================================================================
-     * 6B. MULTI-ACCOUNT GOOGLE FLOW & VEO 3 BRIDGE
+     * 6B. MULTI-ACCOUNT GOOGLE FLOW & VEO 3 AUTH BRIDGE
      * =========================================================================
      */
     const GoogleFlowBridge = {
+      loginPopupRef: null,
+
       getAccountsList() {
         try {
           return JSON.parse(localStorage.getItem(CONFIG.FLOW_ACCOUNTS_LIST_STORAGE) || '[]');
@@ -3727,23 +3738,109 @@ Aturan Wajib:
         }
       },
 
-      saveAccountConfig() {
+      isAuthenticated() {
+        const cfg = this.getAccountConfig();
+        return Boolean(cfg && cfg.email && cfg.isLoggedIn);
+      },
+
+      saveAccountConfig(markLoggedIn = false) {
         const email = document.getElementById('flow-account-email')?.value?.trim() || '';
         const projectUrl = document.getElementById('flow-project-url')?.value?.trim() || 'https://labs.google/fx/tools/flow';
         const veoModel = document.getElementById('flow-veo-model')?.value || 'Veo 3 - Frames/Ingredients to Video';
 
-        const cfg = { id: 'flow_' + Date.now(), email, projectUrl, veoModel };
+        if (!email) {
+          UI.showToast('Masukkan alamat email akun Google Flow terlebih dahulu.', 'error');
+          document.getElementById('flow-account-email')?.focus();
+          return null;
+        }
+
+        const prevCfg = this.getAccountConfig();
+        const isLoggedIn = markLoggedIn ? true : (prevCfg.email === email ? Boolean(prevCfg.isLoggedIn) : false);
+
+        const cfg = {
+          id: 'flow_' + Date.now(),
+          email,
+          projectUrl,
+          veoModel,
+          isLoggedIn,
+          loggedInAt: isLoggedIn ? new Date().toISOString() : null
+        };
         localStorage.setItem(CONFIG.FLOW_ACCOUNT_STORAGE, JSON.stringify(cfg));
 
-        if (email || projectUrl !== 'https://labs.google/fx/tools/flow') {
-          const list = this.getAccountsList().filter((a) => a.email !== email || a.projectUrl !== projectUrl);
-          list.unshift(cfg);
-          this.saveAccountsList(list.slice(0, 12));
-        }
+        const list = this.getAccountsList().filter((a) => a.email !== email);
+        list.unshift(cfg);
+        this.saveAccountsList(list.slice(0, 12));
 
         this.updateStatusBadge();
         UI.renderFlowAccountsList();
-        UI.showToast(email ? `Akun Google Flow (${email}) disimpan & aktif!` : 'Pengaturan Google Flow disimpan!', 'success');
+        if (!markLoggedIn) {
+          UI.showToast(`Profil akun "${email}" disimpan! Klik "Login Akun Google" untuk menghubungkan sesi.`, 'info');
+        }
+        return cfg;
+      },
+
+      startGoogleFlowLogin() {
+        const emailInput = document.getElementById('flow-account-email');
+        const email = emailInput?.value?.trim() || this.getAccountConfig().email || '';
+
+        if (!email) {
+          UI.showToast('Isi alamat email Google Anda terlebih dahulu sebelum login.', 'error');
+          emailInput?.focus();
+          return;
+        }
+
+        const cfg = this.saveAccountConfig(false);
+        if (!cfg) return;
+
+        const targetFlowUrl = this.buildTargetFlowUrl();
+        const googleAuthUrl = `https://accounts.google.com/AccountChooser?Email=${encodeURIComponent(email)}&continue=${encodeURIComponent(targetFlowUrl)}`;
+
+        const w = 520;
+        const h = 660;
+        const left = Math.max(0, (window.screen.width - w) / 2);
+        const top = Math.max(0, (window.screen.height - h) / 2);
+
+        this.loginPopupRef = window.open(
+          googleAuthUrl,
+          'GoogleFlowAuthWindow',
+          `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`
+        );
+
+        UI.showToast(`Jendela Login Google untuk ${email} dibuka. Selesaikan login lalu klik "Saya Sudah Login di Browser".`, 'info');
+      },
+
+      confirmFlowLoginSession() {
+        const email = document.getElementById('flow-account-email')?.value?.trim() || this.getAccountConfig().email || '';
+        if (!email) {
+          UI.showToast('Masukkan email Google yang Anda gunakan untuk login.', 'error');
+          document.getElementById('flow-account-email')?.focus();
+          return;
+        }
+
+        if (this.loginPopupRef && !this.loginPopupRef.closed) {
+          try {
+            this.loginPopupRef.close();
+          } catch (e) {}
+        }
+
+        this.saveAccountConfig(true);
+        UI.showToast(`Akun Google Flow (${email}) berhasil terhubung dan aktif!`, 'success');
+      },
+
+      logoutFlowAccount() {
+        const cfg = this.getAccountConfig();
+        if (!cfg.email) return;
+        const updated = { ...cfg, isLoggedIn: false, loggedInAt: null };
+        localStorage.setItem(CONFIG.FLOW_ACCOUNT_STORAGE, JSON.stringify(updated));
+
+        const list = this.getAccountsList().map((a) =>
+          a.email === cfg.email ? { ...a, isLoggedIn: false } : a
+        );
+        this.saveAccountsList(list);
+
+        this.updateStatusBadge();
+        UI.renderFlowAccountsList();
+        UI.showToast(`Sesi akun Google Flow (${cfg.email}) diputuskan.`, 'info');
       },
 
       activateAccount(id) {
@@ -3755,12 +3852,22 @@ Aturan Wajib:
         document.getElementById('flow-veo-model').value = found.veoModel || 'Veo 3 - Frames/Ingredients to Video';
         this.updateStatusBadge();
         UI.renderFlowAccountsList();
-        UI.showToast(`Beralih ke akun Flow: ${found.email || 'Workspace Tersimpan'}`, 'success');
+
+        if (found.isLoggedIn) {
+          UI.showToast(`Terhubung ke akun Google Flow: ${found.email}`, 'success');
+        } else {
+          UI.showToast(`Akun ${found.email} dipilih. Klik "Login Akun Google" untuk mengaktifkan sesi.`, 'info');
+        }
       },
 
       deleteAccount(id) {
+        const target = this.getAccountsList().find((a) => a.id === id);
         const list = this.getAccountsList().filter((a) => a.id !== id);
         this.saveAccountsList(list);
+        if (target && target.email === this.getAccountConfig().email) {
+          localStorage.removeItem(CONFIG.FLOW_ACCOUNT_STORAGE);
+        }
+        this.updateStatusBadge();
         UI.renderFlowAccountsList();
         UI.showToast('Akun Google Flow dihapus dari daftar.', 'info');
       },
@@ -3783,15 +3890,72 @@ Aturan Wajib:
         return baseUrl;
       },
 
+      handleOpenFlowGuard(event) {
+        if (!this.isAuthenticated()) {
+          if (event) event.preventDefault();
+          UI.openFlowModal();
+          UI.showToast('Login akun Google Flow Anda terlebih dahulu agar terhubung ke workspace yang benar.', 'info');
+          return false;
+        }
+        return true;
+      },
+
       updateStatusBadge() {
         const cfg = this.getAccountConfig();
+        const isLogged = this.isAuthenticated();
+        const headerBtn = document.getElementById('flow-header-btn');
+        const dotEl = document.getElementById('flow-status-dot');
         const labelEl = document.getElementById('flow-status-label');
         const directLink = document.getElementById('btn-open-flow-direct');
-        if (labelEl) {
-          labelEl.textContent = cfg.email ? cfg.email.split('@')[0] : 'Google Flow';
+
+        if (headerBtn && dotEl && labelEl) {
+          if (isLogged) {
+            headerBtn.className = 'inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-xl bg-emerald-950/45 hover:bg-emerald-900/55 border border-emerald-500/40 text-emerald-200 text-xs font-semibold transition';
+            dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
+            labelEl.textContent = cfg.email.split('@')[0];
+          } else {
+            headerBtn.className = 'inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-xl bg-cyan-950/40 hover:bg-cyan-900/50 border border-cyan-500/35 text-cyan-300 text-xs font-semibold transition';
+            dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+            labelEl.textContent = cfg.email ? `${cfg.email.split('@')[0]} (Login)` : 'Login Flow';
+          }
         }
+
         if (directLink) {
           directLink.href = this.buildTargetFlowUrl();
+        }
+
+        // Update Modal Auth Card UI if present
+        const avatarBadge = document.getElementById('flow-avatar-badge');
+        const authBadge = document.getElementById('flow-auth-badge');
+        const emailDisplay = document.getElementById('flow-active-email-display');
+        const urlDisplay = document.getElementById('flow-active-url-display');
+        const modelPill = document.getElementById('flow-active-model-pill');
+        const logoutBtn = document.getElementById('btn-flow-logout');
+        const loginBtnLabel = document.getElementById('btn-flow-login-label');
+
+        if (avatarBadge && authBadge && emailDisplay && urlDisplay) {
+          if (isLogged) {
+            avatarBadge.textContent = cfg.email.charAt(0).toUpperCase();
+            avatarBadge.className = 'w-10 h-10 rounded-full bg-emerald-500/25 border border-emerald-400/50 flex items-center justify-center text-emerald-200 font-extrabold text-sm shrink-0';
+            authBadge.textContent = '✓ Terhubung & Login Aktif';
+            authBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold';
+            emailDisplay.textContent = cfg.email;
+            urlDisplay.textContent = `Workspace: ${this.buildTargetFlowUrl()}`;
+            if (logoutBtn) logoutBtn.classList.remove('hidden');
+            if (loginBtnLabel) loginBtnLabel.textContent = 'Ganti / Re-Login Akun';
+          } else {
+            avatarBadge.textContent = cfg.email ? cfg.email.charAt(0).toUpperCase() : 'G';
+            avatarBadge.className = 'w-10 h-10 rounded-full bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-200 font-extrabold text-sm shrink-0';
+            authBadge.textContent = 'Menunggu Login Akun Google';
+            authBadge.className = 'px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[10px] font-bold';
+            emailDisplay.textContent = cfg.email || 'Belum ada akun Google Flow terhubung';
+            urlDisplay.textContent = `Target: ${cfg.projectUrl || 'https://labs.google/fx/tools/flow'}`;
+            if (logoutBtn) logoutBtn.classList.add('hidden');
+            if (loginBtnLabel) loginBtnLabel.textContent = 'Login Akun Google';
+          }
+          if (modelPill) {
+            modelPill.textContent = cfg.veoModel || 'Veo 3';
+          }
         }
       },
 
@@ -3811,17 +3975,24 @@ Aturan Wajib:
       },
 
       sendShotToFlow(sceneIndex, visualIndex, openTab = true) {
+        if (openTab && !this.isAuthenticated()) {
+          UI.openFlowModal();
+          UI.showToast('Login ke akun Google Flow Anda terlebih dahulu sebelum mengirim shot!', 'error');
+          return;
+        }
+
         const proj = ProjectState.currentProject;
         const scene = proj?.scenes?.[sceneIndex];
         const visual = scene?.visuals?.[visualIndex];
         if (!visual) return;
 
+        const cfg = this.getAccountConfig();
         const formattedPrompt = this.formatShotPromptForFlow(proj, scene, visual);
         ExportEngine.copyToClipboard(
           formattedPrompt,
           openTab
-            ? `Prompt Scene ${scene.sceneNumber} V${visual.visualNumber} disalin! Membuka Google Flow...`
-            : `Prompt Scene ${scene.sceneNumber} V${visual.visualNumber} disalin untuk Google Flow!`
+            ? `Prompt S${scene.sceneNumber} V${visual.visualNumber} disalin! Membuka Flow (${cfg.email})...`
+            : `Prompt S${scene.sceneNumber} V${visual.visualNumber} disalin untuk Google Flow!`
         );
 
         if (openTab) {
@@ -4182,14 +4353,14 @@ Aturan Wajib:
         const activeTabClass = 'py-2.5 sm:py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition bg-indigo-600 text-white shadow-sm';
         const inactiveTabClass = 'py-2.5 sm:py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition text-slate-400 hover:text-slate-200';
 
-        tabIdea.className = !isManual && !isAudio ? activeTabClass : inactiveTabClass;
-        tabManual.className = isManual ? activeTabClass : inactiveTabClass;
-        tabAudio.className = isAudio ? activeTabClass : inactiveTabClass;
+        if (tabIdea) tabIdea.className = !isManual && !isAudio ? activeTabClass : inactiveTabClass;
+        if (tabManual) tabManual.className = isManual ? activeTabClass : inactiveTabClass;
+        if (tabAudio) tabAudio.className = isAudio ? activeTabClass : inactiveTabClass;
 
-        ideaFields.classList.toggle('hidden', isManual || isAudio);
-        ideaToneFields.classList.toggle('hidden', isManual || isAudio);
-        manualFields.classList.toggle('hidden', !isManual);
-        audioFields.classList.toggle('hidden', !isAudio);
+        if (ideaFields) ideaFields.classList.toggle('hidden', isManual || isAudio);
+        if (ideaToneFields) ideaToneFields.classList.toggle('hidden', isManual || isAudio);
+        if (manualFields) manualFields.classList.toggle('hidden', !isManual);
+        if (audioFields) audioFields.classList.toggle('hidden', !isAudio);
 
         if (isAudio) {
           if (sampleBtn) sampleBtn.classList.add('hidden');
@@ -4310,15 +4481,17 @@ Aturan Wajib:
         const icon = document.getElementById('api-lock-icon');
         const indicator = document.getElementById('active-key-indicator');
 
+        if (!btn) return;
+
         if (customKey) {
           btn.className = 'inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-xl bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition';
-          label.textContent = activeLabel || 'Key Pribadi';
-          icon.setAttribute('data-lucide', 'unlock');
+          if (label) label.textContent = activeLabel || 'Key Pribadi';
+          if (icon) icon.setAttribute('data-lucide', 'unlock');
           if (indicator) indicator.textContent = `Aktif: ${activeLabel}`;
         } else {
           btn.className = 'inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-xl bg-rose-950/35 hover:bg-rose-900/45 border border-rose-500/30 text-rose-300 text-xs font-semibold transition';
-          label.textContent = 'API Key';
-          icon.setAttribute('data-lucide', 'lock');
+          if (label) label.textContent = 'API Key';
+          if (icon) icon.setAttribute('data-lucide', 'lock');
           if (indicator) indicator.textContent = 'Mode: Default / Bawaan';
         }
         lucide.createIcons();
@@ -4409,17 +4582,21 @@ Aturan Wajib:
         const activeCfg = GoogleFlowBridge.getAccountConfig();
 
         if (list.length === 0) {
-          container.innerHTML = `<span class="text-[11px] text-slate-400">Belum ada akun Flow tersimpan. Isi email/URL di bawah lalu klik Simpan.</span>`;
+          container.innerHTML = `<span class="text-[11px] text-slate-400">Belum ada akun Flow tersimpan. Masukkan email Google Anda di bawah lalu klik Login Akun Google.</span>`;
           return;
         }
 
         container.innerHTML = list
           .map((acc) => {
-            const isCurrent = acc.email === activeCfg.email && acc.projectUrl === activeCfg.projectUrl;
+            const isCurrent = acc.email === activeCfg.email;
             const title = acc.email || 'Workspace Flow';
+            const statusDot = acc.isLoggedIn
+              ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" title="Terhubung"></span>`
+              : `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" title="Perlu Login"></span>`;
             return `
               <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${isCurrent ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-100' : 'bg-studio-input border-slate-800 text-slate-300'} text-[11px]">
-                <button type="button" onclick="GoogleFlowBridge.activateAccount('${acc.id}')" class="font-semibold hover:underline truncate max-w-[160px]">
+                ${statusDot}
+                <button type="button" onclick="GoogleFlowBridge.activateAccount('${acc.id}')" class="font-semibold hover:underline truncate max-w-[175px]">
                   ${Utils.escapeHtml(title)}
                 </button>
                 <button type="button" onclick="GoogleFlowBridge.deleteAccount('${acc.id}')" class="text-slate-500 hover:text-rose-400" title="Hapus">
